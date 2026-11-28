@@ -375,3 +375,21 @@ html:not([data-theme="light"]) .vd-card{background:linear-gradient(145deg,#24166
 .gl-cam{display:block;width:100%;min-height:48px;margin:4px 0 8px;border:0;border-radius:24px;background:#E5173F;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
 .gl-or{margin:6px 0 10px;text-align:center}
 button.live-watch{border:0;cursor:pointer}
+
+/* ===== v11t: Bible Study ===== */
+#menu .mn-grid [data-go="study"]{order:6}
+.sd-today{margin-bottom:14px;padding:16px;border-radius:20px;color:#fff;background:linear-gradient(150deg,#3A12A8,#7A3BFF);box-shadow:0 4px 14px rgba(58,18,168,.3)}
+.sd-today small{display:block;opacity:.9;font-weight:600;font-size:12.5px}
+.sd-today h2{margin:2px 0 6px;font:800 21px Inter,sans-serif}
+.sd-today p{margin:0 0 12px;font:italic 700 18px/1.4 Georgia,serif}
+.sd-btns{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sd-go,.sd-alt{min-height:46px;padding:0 20px;border:0;border-radius:23px;font:800 14.5px Inter,sans-serif;cursor:pointer}
+.sd-go{background:var(--hx-gold);color:#241500}
+.sd-alt{background:rgba(255,255,255,.2);color:#fff}
+.sd-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin:4px 0 8px;overflow:hidden}
+.sd-bar i{display:block;height:100%;background:var(--hx-gold);border-radius:4px}
+.sd-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:10px}
+.sd-d{min-height:44px;border:1px solid #e4e2f0;border-radius:12px;background:#fff;color:#1b1340;font:700 14px Inter,sans-serif;cursor:pointer}
+.sd-d.on{background:#5B2BE0;border-color:#5B2BE0;color:#fff}
+html:not([data-theme="light"]) .sd-d:not(.on){background:#241660;color:#F1EEFF;border-color:rgba(255,255,255,.12)}
+.sd-reset{display:block;margin:0 auto 14px;background:none;border:0;color:#6b6890;font:600 13px Inter,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
