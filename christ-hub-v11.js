@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 57</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 58</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -137,11 +137,15 @@ mkScr("channel","Channel",'<div id="ch-live"></div><div id="ch-info"></div><div 
 function loadChannels(force){var db=window.FL_DBC,box=document.getElementById("ch-list");if(!box)return;
 if(!db||!window.FL_USER){box.innerHTML='<p class="pr-note">Sign in to see channels.</p>';return}
 if(!force&&Date.now()<chAt)return;chAt=Date.now()+15000;
-db.from("channels").select("*").order("created_at",{ascending:true}).then(function(r){
-if(r.error){chAt=Date.now()+60000;box.innerHTML='<p class="pr-note">Channels are not set up yet. Run the channels SQL in Supabase first.</p>';return}
-CHS=r.data||[];
-db.from("channel_follows").select("channel_id").then(function(f){CFOL={};((f&&f.data)||[]).forEach(function(x){CFOL[x.channel_id]=1});
-db.rpc("channel_follower_counts").then(function(c){CCNT={};((c&&c.data)||[]).forEach(function(x){CCNT[x.channel_id]=Number(x.n)});loadLives(renderChannels)},function(){loadLives(renderChannels)})},function(){renderChannels()})},function(){chAt=Date.now()+60000})}
+if(!CHS.length){try{CHS=JSON.parse(localStorage.getItem("chen-ch"))||[]}catch(e){CHS=[]}
+if(CHS.length)renderChannels();else box.innerHTML='<p class="pr-note">Loading channels...</p>'}
+var pend=4,bad=false;function done(){if(--pend===0&&!bad)renderChannels()}
+db.from("channels").select("id,name,description,color,created_by").order("created_at",{ascending:true}).then(function(r){
+if(r.error){bad=true;chAt=Date.now()+60000;box.innerHTML='<p class="pr-note">Channels are not set up yet. Run the channels SQL in Supabase first.</p>';return}
+CHS=r.data||[];try{localStorage.setItem("chen-ch",JSON.stringify(CHS))}catch(e){}done()},function(){bad=true;chAt=Date.now()+60000;if(!CHS.length)box.innerHTML='<p class="pr-note">Could not load channels. Check your connection.</p>'});
+db.from("channel_follows").select("channel_id").then(function(f){CFOL={};((f&&f.data)||[]).forEach(function(x){CFOL[x.channel_id]=1});done()},done);
+db.rpc("channel_follower_counts").then(function(c){CCNT={};((c&&c.data)||[]).forEach(function(x){CCNT[x.channel_id]=Number(x.n)});done()},done);
+loadLives(done)}
 function renderChannels(){var box=document.getElementById("ch-list");if(!box)return;
 var nb=document.getElementById("ch-new");if(nb)nb.hidden=!window.FL_IS_ADMIN;
 if(!CHS.length){box.innerHTML='<p class="pr-note">No channels yet.'+(window.FL_IS_ADMIN?' Tap New channel to start one.':' Check back soon.')+'</p>';return}
@@ -153,12 +157,11 @@ var f=CFOL[c.id],n=CCNT[c.id];
 t.innerHTML='<div class="ch-infoc"><p>'+esc(c.description||"Updates from our leaders.")+'</p><div class="ch-row"><small>'+(n?n+(n===1?" follower":" followers"):"")+'</small><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'+(window.FL_IS_ADMIN?'<div class="ch-adm">'+(!CLIVE[c.id]?'<button type="button" class="live-go" id="ch-golive">Go live</button>':"")+'<button type="button" class="vd-up" id="ch-upvid">Upload video</button></div>':"")+'</div>';
 var cp=document.getElementById("ch-comp");
 if(cp&&compFor!==CUR){compFor=CUR;cp.innerHTML=canPost(c)?'<div class="ch-compc"><textarea id="ch-t" maxlength="1000" placeholder="Share an update with followers" aria-label="Channel post"></textarea><p id="ch-e" role="alert"></p><button type="button" class="pr-new" id="ch-post">Post to channel</button></div>':""}}
-function openChannel(id){CUR=id;cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true)}
+function openChannel(id){CUR=id;cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadLives(function(){renderLive();renderTop()});loadVideos()}
 function loadChannelPosts(force){var box=document.getElementById("ch-posts"),db=window.FL_DBC;if(!box||!CUR||!db)return;
-if(!force&&Date.now()-cpAt<8000)return;cpAt=Date.now();var id=CUR;
-db.from("channel_posts").select("*").eq("channel_id",id).order("created_at",{ascending:false}).limit(50).then(function(r){if(id!==CUR)return;
+if(!force&&Date.now()-cpAt<20000)return;cpAt=Date.now();var id=CUR;
+db.from("channel_posts").select("id,user_id,author_name,body,created_at").eq("channel_id",id).order("created_at",{ascending:false}).limit(30).then(function(r){if(id!==CUR)return;
 if(r.error){cpAt=0;box.innerHTML='<p class="pr-note">Posts could not load right now.</p>';return}
-loadLives(function(){renderLive();renderTop()});loadVideos();
 var rows=(r.data||[]).filter(function(p){return !(window.FLC_BLOCKED&&window.FLC_BLOCKED[p.user_id])});
 box.innerHTML=rows.length?rows.map(function(p){var n=p.author_name||"Leader",u=window.FL_USER,del=(window.FL_IS_ADMIN||(u&&p.user_id===u.id))?'<button type="button" class="bm" data-chdel="'+esc(p.id)+'" aria-label="Delete post">'+TRASH+'</button>':"";
 return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+del+'</div><p>'+esc(p.body||"")+'</p></article>'}).join(""):'<p class="pr-note">No posts yet.</p>'},function(){cpAt=0})}
@@ -193,7 +196,7 @@ window.FL_DBC.from("channel_posts").delete().eq("id",id).then(function(){loadCha
 var CLIVE={};
 function safeUrl(u){try{var x=new URL(u);return(x.protocol==="https:"||x.protocol==="http:")?x.href:""}catch(e){return""}}
 function loadLives(cb){var db=window.FL_DBC;if(!db){cb();return}var since=new Date(Date.now()-432e5).toISOString();
-db.from("channel_lives").select("*").is("ended_at",null).gt("started_at",since).order("started_at",{ascending:false}).limit(50).then(function(r){
+db.from("channel_lives").select("id,channel_id,title,url,mode,started_at").is("ended_at",null).gt("started_at",since).order("started_at",{ascending:false}).limit(50).then(function(r){
 CLIVE={};if(!r.error)(r.data||[]).forEach(function(x){if(!CLIVE[x.channel_id])CLIVE[x.channel_id]=x});cb()},function(){cb()})}
 function renderLive(){var b=document.getElementById("ch-live");if(!b)return;var l=CLIVE[CUR];
 if(!l){b.innerHTML="";return}var u=safeUrl(l.url);
@@ -218,11 +221,11 @@ var d=e.target.closest("[data-liveend]");if(d&&window.FL_DBC){d.disabled=true;wi
 /* ---- Channel videos: admins upload recorded videos, members watch in the app ---- */
 var VMAX=52428800;
 function loadVideos(){var box=document.getElementById("ch-vids"),db=window.FL_DBC;if(!box||!CUR||!db)return;var id=CUR;
-db.from("channel_videos").select("*").eq("channel_id",id).order("created_at",{ascending:false}).limit(20).then(function(r){if(id!==CUR)return;
+db.from("channel_videos").select("id,title,video_url,storage_path,created_at").eq("channel_id",id).order("created_at",{ascending:false}).limit(10).then(function(r){if(id!==CUR)return;
 if(r.error){box.innerHTML="";return}var rows=(r.data||[]).filter(function(v){return safeUrl(v.video_url)});
 box.innerHTML=rows.length?'<h3 class="ch-h">Videos</h3>'+rows.map(function(v){
 var del=window.FL_IS_ADMIN?'<button type="button" class="bm" data-vdel="'+esc(v.id)+'" data-path="'+esc(v.storage_path||"")+'" aria-label="Delete video">'+TRASH+'</button>':"";
-return '<div class="vd-card"><video controls playsinline preload="metadata" src="'+esc(safeUrl(v.video_url))+'"></video><div class="vd-hd"><div style="flex:1;min-width:0"><b>'+esc(v.title)+'</b><small>'+ago(v.created_at)+'</small></div>'+del+'</div></div>'}).join(""):""},function(){})}
+return '<div class="vd-card"><video controls playsinline preload="none" src="'+esc(safeUrl(v.video_url))+'"></video><div class="vd-hd"><div style="flex:1;min-width:0"><b>'+esc(v.title)+'</b><small>'+ago(v.created_at)+'</small></div>'+del+'</div></div>'}).join(""):""},function(){})}
 function openUpload(){closeSt();var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Upload video");
 o.innerHTML='<div class="md-card"><h2>Upload video</h2><p class="md-sub">MP4, MOV or WebM, up to 50 MB. Keep this screen open until it finishes.</p><label>Title<input id="uv-t" maxlength="120" autocomplete="off"></label><label>Video file<input id="uv-f" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"></label><p id="uv-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Upload</button></div></div>';
 document.body.appendChild(o);o.querySelector("#uv-t").focus();
@@ -332,16 +335,30 @@ if((x=e.target.closest("[data-sd-read]"))){var S2=stGet(),p=planById(S2.active);
 if((x=e.target.closest("[data-sd-done]"))){var S3=stGet(),pl=planById(S3.active);if(!pl)return;var day=+x.getAttribute("data-sd-done");S3.p=S3.p||{};var q=S3.p[pl.id]||(S3.p[pl.id]={done:[],start:dstr(new Date())});
 if(q.done.indexOf(day)<0)q.done.push(day);S3.log=S3.log||[];var t=dstr(new Date());if(S3.log.indexOf(t)<0)S3.log.push(t);S3.log=S3.log.slice(-400);stSet(S3);renderStudy();return}
 if(e.target.closest("[data-sd-reset]")){var S4=stGet(),p4=planById(S4.active);if(p4&&confirm("Restart this plan from Day 1?")){S4.p[p4.id]={done:[],start:dstr(new Date())};stSet(S4);renderStudy()}}});
-function sync(){var sdv=document.getElementById("study");var sdvis=!!(sdv&&!sdv.hidden);if(sdvis&&!studyVis)renderStudy();studyVis=sdvis;var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels();var c1=document.getElementById("channel");if(c1&&!c1.hidden)loadChannelPosts();var sv=document.getElementById("saved");if(sv&&!sv.hidden)showSaved();decorate();var pr=document.getElementById("prayers");if(pr&&!pr.hidden)loadPrayers();busy=0;var t=cur();if(!t)return;
-document.querySelectorAll("nav.hx-nav button").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function sync(){busy=0;
+var sdv=document.getElementById("study"),sdvis=!!(sdv&&!sdv.hidden);if(sdvis&&!studyVis)renderStudy();studyVis=sdvis;
+var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels();
+var c1=document.getElementById("channel");if(c1&&!c1.hidden)loadChannelPosts();
+var sv=document.getElementById("saved");if(sv&&!sv.hidden)showSaved();
+var pr=document.getElementById("prayers");if(pr&&!pr.hidden)loadPrayers();
+var t=cur();if(!t)return;
+var nv=document.querySelector("#app section:not([hidden]) nav.hx-nav");if(!nv)return;
+nv.querySelectorAll("button").forEach(function(b){var on=b.dataset.tab===t;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}})}
+
+var BUILT=false,dq=0,lvAt=0;
+function feedObs(){var f=document.getElementById("hx-feed");if(!f||f.dataset.obs)return;f.dataset.obs="1";
+new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate()})}}).observe(f,{childList:true});decorate()}
+function tick(){var c1=document.getElementById("channel");
+if(c1&&!c1.hidden){loadChannelPosts();if(Date.now()-lvAt>20000){lvAt=Date.now();loadLives(function(){renderLive();renderTop()})}}
+var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}
 function queue(){if(!busy){busy=1;requestAnimationFrame(sync)}}
-new MutationObserver(queue).observe(document.getElementById("app")||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(queue).observe(document.getElementById("app")||document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 document.addEventListener("click",function(e){if(e.target.closest("nav.hx-nav"))setTimeout(sync,60)});
 function place(){var f=document.getElementById("hx-feed"),c=document.querySelector("#home .hx-cmp");
 if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){npHead();loadStories();social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(!SLOAD)loadSaved(decorate);place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
-setInterval(av,1500);av();place();sync();
+function av(){npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+setInterval(av,3000);av();place();sync();
 })();
