@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 60</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 61</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -150,7 +150,7 @@ function renderChannels(){var box=document.getElementById("ch-list");if(!box)ret
 var nb=document.getElementById("ch-new");if(nb)nb.hidden=!window.FL_IS_ADMIN;
 if(!CHS.length){box.innerHTML='<p class="pr-note">No channels yet.'+(window.FL_IS_ADMIN?' Tap New channel to start one.':' Check back soon.')+'</p>';return}
 box.innerHTML=CHS.map(function(c){var f=CFOL[c.id],n=CCNT[c.id];
-return '<div class="ch-card"><button type="button" class="ch-main" data-ch="'+esc(c.id)+'"><span class="ch-ic" style="background:'+(STB[c.color]||STB.purple)+'">'+esc((c.name||"C").charAt(0).toUpperCase())+'</span><span class="ch-tx"><b>'+esc(c.name)+(CLIVE[c.id]?' <span class="live-pill">LIVE</span>':'')+'</b><small>'+esc(c.description||"")+'</small>'+(n?'<em>'+n+(n===1?" follower":" followers")+'</em>':"")+'</span></button><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'}).join("")}
+return '<div class="ch-card"><button type="button" class="ch-main" data-chn="'+esc(c.id)+'"><span class="ch-ic" style="background:'+(STB[c.color]||STB.purple)+'">'+esc((c.name||"C").charAt(0).toUpperCase())+'</span><span class="ch-tx"><b>'+esc(c.name)+(CLIVE[c.id]?' <span class="live-pill">LIVE</span>':'')+'</b><small>'+esc(c.description||"")+'</small>'+(n?'<em>'+n+(n===1?" follower":" followers")+'</em>':"")+'</span></button><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'}).join("")}
 function renderTop(){var t=document.getElementById("ch-info"),c=curCh();if(!t||!c)return;
 var h=document.querySelector("#channel header h1");if(h)h.textContent=c.name;
 var f=CFOL[c.id],n=CCNT[c.id];
@@ -208,7 +208,7 @@ if(b.classList.contains("md-go")){var n=o.querySelector("#nc-n").value.trim(),d=
 if(!n){er.textContent="Give the channel a name.";return}if(!db||!u){er.textContent="Sign in first.";return}
 b.disabled=true;db.from("channels").insert({name:n,description:d||null,color:col,created_by:u.id}).then(function(r){
 if(r.error){b.disabled=false;er.textContent="Could not create. Only admins can create channels.";return}o.remove();loadChannels(true)},function(){b.disabled=false;er.textContent="Could not create. Try again."})}})}
-document.addEventListener("click",function(e){var a=e.target.closest("[data-ch]");if(a){openChannel(a.getAttribute("data-ch"));return}
+document.addEventListener("click",function(e){var a=e.target.closest("[data-chn]");if(a){openChannel(a.getAttribute("data-chn"));return}
 var f=e.target.closest("[data-chf]");if(f){toggleFollow(f.getAttribute("data-chf"));return}
 if(e.target.closest("#ch-new")){openNewChannel();return}
 if(e.target.closest("#ch-post")){postChannel();return}
