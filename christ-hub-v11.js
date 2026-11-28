@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 58</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 59</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -156,25 +156,48 @@ var h=document.querySelector("#channel header h1");if(h)h.textContent=c.name;
 var f=CFOL[c.id],n=CCNT[c.id];
 t.innerHTML='<div class="ch-infoc"><p>'+esc(c.description||"Updates from our leaders.")+'</p><div class="ch-row"><small>'+(n?n+(n===1?" follower":" followers"):"")+'</small><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'+(window.FL_IS_ADMIN?'<div class="ch-adm">'+(!CLIVE[c.id]?'<button type="button" class="live-go" id="ch-golive">Go live</button>':"")+'<button type="button" class="vd-up" id="ch-upvid">Upload video</button></div>':"")+'</div>';
 var cp=document.getElementById("ch-comp");
-if(cp&&compFor!==CUR){compFor=CUR;cp.innerHTML=canPost(c)?'<div class="ch-compc"><textarea id="ch-t" maxlength="1000" placeholder="Share an update with followers" aria-label="Channel post"></textarea><p id="ch-e" role="alert"></p><button type="button" class="pr-new" id="ch-post">Post to channel</button></div>':""}}
+if(cp&&compFor!==CUR){compFor=CUR;cp.innerHTML=canPost(c)?'<div class="ch-compc"><textarea id="ch-t" maxlength="1000" placeholder="Share an update with followers" aria-label="Channel post"></textarea><div id="ch-pv"></div><p id="ch-e" role="alert"></p><div class="ch-cr"><button type="button" class="ch-ph" id="ch-addph">Add photo</button><input type="file" id="ch-pf" accept="image/*" hidden><button type="button" class="pr-new" id="ch-post">Post to channel</button></div></div>':""}}
 function openChannel(id){CUR=id;cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadLives(function(){renderLive();renderTop()});loadVideos()}
+var HASIMG=true;
 function loadChannelPosts(force){var box=document.getElementById("ch-posts"),db=window.FL_DBC;if(!box||!CUR||!db)return;
 if(!force&&Date.now()-cpAt<20000)return;cpAt=Date.now();var id=CUR;
-db.from("channel_posts").select("id,user_id,author_name,body,created_at").eq("channel_id",id).order("created_at",{ascending:false}).limit(30).then(function(r){if(id!==CUR)return;
-if(r.error){cpAt=0;box.innerHTML='<p class="pr-note">Posts could not load right now.</p>';return}
+function q(cols){return db.from("channel_posts").select(cols).eq("channel_id",id).order("created_at",{ascending:false}).limit(30)}
+function draw(r){if(id!==CUR)return;
+if(r.error){if(HASIMG){HASIMG=false;q("id,user_id,author_name,body,created_at").then(draw,function(){cpAt=0});return}cpAt=0;box.innerHTML='<p class="pr-note">Posts could not load right now.</p>';return}
 var rows=(r.data||[]).filter(function(p){return !(window.FLC_BLOCKED&&window.FLC_BLOCKED[p.user_id])});
-box.innerHTML=rows.length?rows.map(function(p){var n=p.author_name||"Leader",u=window.FL_USER,del=(window.FL_IS_ADMIN||(u&&p.user_id===u.id))?'<button type="button" class="bm" data-chdel="'+esc(p.id)+'" aria-label="Delete post">'+TRASH+'</button>':"";
-return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+del+'</div><p>'+esc(p.body||"")+'</p></article>'}).join(""):'<p class="pr-note">No posts yet.</p>'},function(){cpAt=0})}
+box.innerHTML=rows.length?rows.map(function(p){var n=p.author_name||"Leader",u=window.FL_USER,
+del=(window.FL_IS_ADMIN||(u&&p.user_id===u.id))?'<button type="button" class="bm" data-chdel="'+esc(p.id)+'" data-path="'+esc(p.image_path||"")+'" aria-label="Delete post">'+TRASH+'</button>':"",
+iu=p.image_url?safeUrl(p.image_url):"",
+im=iu?'<a class="pr-imga" href="'+esc(iu)+'" target="_blank" rel="noopener noreferrer"><img class="pr-img" src="'+esc(iu)+'" alt="Photo shared in this channel" loading="lazy" decoding="async"></a>':"";
+return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+del+'</div>'+(p.body?'<p>'+esc(p.body)+'</p>':"")+im+'</article>'}).join(""):'<p class="pr-note">No posts yet.</p>'}
+q(HASIMG?"id,user_id,author_name,body,created_at,image_url,image_path":"id,user_id,author_name,body,created_at").then(draw,function(){cpAt=0})}
 function toggleFollow(id){var db=window.FL_DBC,u=window.FL_USER;if(!db||!u)return;var on=!CFOL[id];
 function flip(v){if(v)CFOL[id]=1;else delete CFOL[id];CCNT[id]=Math.max(0,(CCNT[id]||0)+(v?1:-1));renderChannels();renderTop()}
 flip(on);
 var q=on?db.from("channel_follows").insert({user_id:u.id,channel_id:id}):db.from("channel_follows").delete().eq("user_id",u.id).eq("channel_id",id);
 q.then(function(r){if(r&&r.error)flip(!on)},function(){flip(!on)})}
+var CHPH=null,CHPU="";
+function clearPh(){CHPH=null;if(CHPU){URL.revokeObjectURL(CHPU);CHPU=""}var pv=document.getElementById("ch-pv");if(pv)pv.innerHTML="";var f=document.getElementById("ch-pf");if(f)f.value=""}
+function shrink(file,cb){var img=new Image(),u=URL.createObjectURL(file);
+img.onload=function(){URL.revokeObjectURL(u);var s=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){cb(b)},"image/jpeg",.82)};
+img.onerror=function(){URL.revokeObjectURL(u);cb(null)};img.src=u}
+document.addEventListener("change",function(e){if(e.target.id!=="ch-pf")return;var f=e.target.files[0],er=document.getElementById("ch-e");if(!f)return;
+if(f.type.indexOf("image/")!==0){er.textContent="Choose a photo.";return}if(f.size>15728640){er.textContent="That photo is over 15 MB.";return}
+er.textContent="";shrink(f,function(b){if(!b){er.textContent="Could not read that photo.";return}clearPh();CHPH=b;CHPU=URL.createObjectURL(b);
+var pv=document.getElementById("ch-pv");if(pv)pv.innerHTML='<div class="ch-pvc"><img src="'+CHPU+'" alt="Selected photo"><button type="button" id="ch-rmph" aria-label="Remove photo">&times;</button></div>'})});
+document.addEventListener("click",function(e){if(e.target.closest("#ch-addph")){var f=document.getElementById("ch-pf");if(f)f.click();return}if(e.target.closest("#ch-rmph"))clearPh()});
 function postChannel(){var t=document.getElementById("ch-t"),er=document.getElementById("ch-e"),db=window.FL_DBC,u=window.FL_USER,b=document.getElementById("ch-post");
-if(!t||!db||!u||!CUR)return;var v=t.value.trim();if(!v){er.textContent="Write something first.";return}
+if(!t||!db||!u||!CUR)return;var v=t.value.trim();if(!v&&!CHPH){er.textContent="Write something or add a photo.";return}
 var nm=((document.getElementById("me-name")||{}).textContent||"").trim();b.disabled=true;er.textContent="";
-db.from("channel_posts").insert({channel_id:CUR,user_id:u.id,author_name:nm||null,body:v}).then(function(r){b.disabled=false;
-if(r.error){er.textContent="Could not post. Only channel leaders can post.";return}t.value="";loadChannelPosts(true)},function(){b.disabled=false;er.textContent="Could not post. Try again."})}
+function save(url,path){var row={channel_id:CUR,user_id:u.id,author_name:nm||null,body:v};if(url){row.image_url=url;row.image_path=path}
+db.from("channel_posts").insert(row).then(function(r){b.disabled=false;
+if(r.error){if(path)db.storage.from("post-images").remove([path]);er.textContent="Could not post. Only channel leaders can post"+(url?", and the photos SQL must be run.":".");return}
+t.value="";clearPh();loadChannelPosts(true)},function(){b.disabled=false;er.textContent="Could not post. Try again."})}
+if(CHPH){var path=u.id+"/ch-"+CUR+"-"+Date.now()+".jpg";er.textContent="Uploading photo...";
+db.storage.from("post-images").upload(path,CHPH,{contentType:"image/jpeg",upsert:false,cacheControl:"31536000"}).then(function(r){
+if(r.error){b.disabled=false;er.textContent="Photo upload failed. Try again.";return}er.textContent="";
+save(db.storage.from("post-images").getPublicUrl(path).data.publicUrl,path)},function(){b.disabled=false;er.textContent="Photo upload failed. Try again."})}else save(null,null)}
 function openNewChannel(){closeSt();var col="purple",o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","New channel");
 o.innerHTML='<div class="md-card"><h2>New channel</h2><label>Name<input id="nc-n" maxlength="40" autocomplete="off"></label><label>Description<input id="nc-d" maxlength="140" autocomplete="off"></label><div class="st-sw">'+Object.keys(STB).map(function(k){return '<button type="button" data-col="'+k+'" aria-label="'+k+' colour" aria-pressed="'+(k==="purple")+'" style="background:'+STB[k]+'"></button>'}).join("")+'</div><p id="nc-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Create</button></div></div>';
 document.body.appendChild(o);o.querySelector("#nc-n").focus();
@@ -190,7 +213,7 @@ var f=e.target.closest("[data-chf]");if(f){toggleFollow(f.getAttribute("data-chf
 if(e.target.closest("#ch-new")){openNewChannel();return}
 if(e.target.closest("#ch-post")){postChannel();return}
 var d=e.target.closest("[data-chdel]");if(d&&window.FL_DBC&&confirm("Delete this post?")){var id=d.getAttribute("data-chdel");
-window.FL_DBC.from("channel_posts").delete().eq("id",id).then(function(){loadChannelPosts(true)},function(){})}});
+var pth=d.getAttribute("data-path");window.FL_DBC.from("channel_posts").delete().eq("id",id).then(function(){if(pth)window.FL_DBC.storage.from("post-images").remove([pth]);loadChannelPosts(true)},function(){})}});
 
 /* ---- Channel live: an admin pastes a YouTube/Facebook live link; the channel shows LIVE ---- */
 var CLIVE={};
