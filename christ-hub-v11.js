@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 56</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 57</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -249,16 +249,28 @@ d.disabled=true;db.from("channel_videos").delete().eq("id",d.getAttribute("data-
 /* ---- In-app live video (LiveKit). Tokens come from the livekit-token Supabase function. ---- */
 var LK_URL="wss://chen-network-3o2cb1m6.livekit.cloud",LK_SRC="https://cdn.jsdelivr.net/npm/livekit-client@2.15.4/dist/livekit-client.umd.min.js",LKR=null,LKT=null,WL=null;
 function loadLk(cb,err){if(window.LivekitClient){cb();return}var s=document.createElement("script");s.src=LK_SRC;s.onload=cb;s.onerror=function(){err("Could not load the video tools. Check your connection.")};document.head.appendChild(s)}
+function lkWhy(code,status){
+if(code==="admins only")return "Your account is not marked as an admin, so it cannot broadcast.";
+if(code==="sign in"||status===401)return "Please sign out and sign in again, then try.";
+if(code==="not live")return "This live is not available right now.";
+if(code==="no channel")return "That channel was not found.";
+if(code==="missing secrets")return "The LiveKit secrets are missing in Supabase. Add LIVEKIT_API_KEY and LIVEKIT_API_SECRET.";
+if(status===404)return "The livekit-token function was not found in Supabase. Check its name.";
+if(status===500||code==="server error")return "The live service is not set up correctly yet. Check the function secrets in Supabase.";
+return "Could not connect"+(status?" (code "+status+")":"")+". Try again."}
 function getToken(pub,cb,err){var db=window.FL_DBC;if(!db||!db.functions||!CUR){err("Could not connect. Try again.");return}
 db.functions.invoke("livekit-token",{body:{channelId:CUR,publish:!!pub}}).then(function(r){
-if(r.error||!r.data||!r.data.token){err(pub?"Could not start. Only admins can broadcast.":"This live is not available right now.");return}cb(r.data)},function(){err("Could not connect. Try again.")})}
+if(!r.error&&r.data&&r.data.token){cb(r.data);return}
+var c=r.error&&r.error.context;
+if(c&&typeof c.json==="function"){c.json().then(function(j){err(lkWhy(j&&j.error,c.status))},function(){err(lkWhy("",c.status))})}
+else err(lkWhy("",0))},function(){err("Could not connect. Check your internet and try again.")})}
 function closeLv(){if(LKR){try{LKR.disconnect()}catch(e){}LKR=null}if(LKT){clearInterval(LKT);LKT=null}if(WL){try{WL.release()}catch(e){}WL=null}document.querySelectorAll(".lv-ov").forEach(function(o){o.remove()})}
 function lvOverlay(kind){closeLv();var o=document.createElement("div");o.className="lv-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",kind==="host"?"Broadcasting live":"Watching live");
 o.innerHTML='<video id="lv-v" playsinline autoplay'+(kind==="host"?" muted":"")+'></video><div class="lv-top"><span class="live-pill">LIVE</span><span id="lv-n"></span></div><p id="lv-s" role="status">Connecting...</p><div class="lv-bar">'+(kind==="host"?'<button type="button" id="lv-mic">Mute</button><button type="button" id="lv-flip">Flip camera</button><button type="button" id="lv-end" class="lv-red">End live</button>':'<button type="button" id="lv-close" class="lv-red">Leave</button>')+'</div>';
 document.body.appendChild(o);return o}
 function endLiveRow(id){var db=window.FL_DBC;if(db&&id)db.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",id).then(function(){},function(){})}
 function startBroadcast(liveId){var o=lvOverlay("host"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v"),facing="user",micOn=true;
-function abort(m){st.hidden=false;st.textContent=m;endLiveRow(liveId);setTimeout(function(){closeLv();loadLives(function(){renderLive();renderTop()})},3200)}
+function abort(m){st.hidden=false;st.textContent=m;endLiveRow(liveId);setTimeout(function(){closeLv();loadLives(function(){renderLive();renderTop()})},7000)}
 loadLk(function(){getToken(true,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true,dynacast:true});LKR=room;
 room.on(L.RoomEvent.Disconnected,function(){if(LKR===room){st.hidden=false;st.textContent="Disconnected from the live."}});
 room.connect(d.url||LK_URL,d.token).then(function(){return room.localParticipant.enableCameraAndMicrophone()}).then(function(){
