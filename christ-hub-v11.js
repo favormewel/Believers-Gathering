@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 59</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 60</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -319,45 +319,87 @@ o.addEventListener("click",function(e){if(e.target.closest("#lv-close"))closeLv(
 document.addEventListener("click",function(e){if(e.target.closest("[data-watch]"))watchLive()});
 
 /* ---- Bible Study: reading plans (progress is saved on this phone) ---- */
+var RQ=[
+["Paul says he is not ashamed of the gospel because it is God’s power to save (1:16). What makes you proud or hesitant to share it?","Verses 18–23 describe people who know God yet turn away. Where do you see that pattern in the world, and in your own heart?","What does this chapter show about our need for God’s grace?"],
+["Paul warns against judging others while doing the same things (2:1). Where are you tempted to do this?","God’s kindness is meant to lead us to repentance (2:4). How have you experienced that kindness?","What does real faith look like on the inside, not just the outside (2:28–29)?"],
+["Verse 23 says all have sinned. How does this truth level the ground between people?","How does Paul describe being made right with God as a gift (3:24)? Why does it matter that it is not earned?","What would change this week if you lived as someone fully accepted by grace?"],
+["Why does Paul point to Abraham as the example of faith (4:3)?","Abraham trusted God’s promise even when it looked impossible (4:18–21). What promise are you holding on to?","What is the difference between working for approval and trusting God’s promise?"],
+["What does it mean to have peace with God (5:1)? How does that peace show up in daily life?","Paul says trials build endurance, character, and hope (5:3–5). Where are you in that chain right now?","God showed His love while we were still sinners (5:8). How does that shape how you treat people who let you down?"],
+["What does it mean that we have died to sin (6:2)? What would change if you believed it?","Paul says to offer ourselves to God as instruments of righteousness (6:13). What is one area you will offer to Him this week?","Compare what sin earns with what God gives (6:23). What stands out to you?"],
+["Paul describes doing what he does not want to do (7:15). When have you felt that struggle?","What does the law show us about our need?","Who does Paul say rescues him (7:24–25)? What would it look like to turn to Christ in your struggle?"],
+["There is now no condemnation for those in Christ Jesus (8:1). Which condemning thoughts do you need to bring to this truth?","How does the Spirit help us when we do not know how to pray (8:26–27)?","Nothing can separate us from God’s love (8:35–39). Which fears does this answer for you?"],
+["Paul grieves for his own people (9:1–3). Who do you carry that kind of concern for?","This chapter wrestles with God’s choice and mercy. What do you learn about His character?","How can you trust God with what you do not understand?"],
+["Paul says the message is near, in our mouth and heart (10:8–9). What does it mean to confess and believe?","How will people hear unless someone tells them (10:14–15)? Who could you tell this week?","Where have you relied on effort instead of the word of faith?"],
+["Paul warns against boasting (11:17–21). Where do you need humility?","What do the depths of God’s wisdom (11:33–36) move you to do?","How does this chapter show God’s faithfulness to His promises?"],
+["What does it mean to offer your body as a living sacrifice (12:1)? What does that look like on an ordinary day?","Paul says to be transformed by renewing your mind (12:2). Which thought pattern is God renewing in you?","Choose one command from 12:9–21 to practice this week. Which one, and how?"],
+["What does Paul say about how Christians relate to governing authorities (13:1–7)? What stands out?","Love fulfills the law (13:8–10). Who is owed your love this week?","Verses 11–14 call us to wake up and live in the light. What needs to change?"],
+["Paul talks about disputable matters (14:1–4). How do you treat believers who see them differently?","Why does Paul say we answer to God and not to each other (14:10–12)?","How can you build someone up instead of putting a stumbling block in their way (14:19–21)?"],
+["Christ did not please Himself (15:3). Where is God asking you to put others first?","How does Scripture give us hope and endurance (15:4)?","Paul’s heart is for those who have not heard (15:20–21). How can you take part in the mission?"],
+["Paul names and thanks many people (16:1–16). Who has served you in the faith, and how can you thank them?","What does this chapter show about the church being a family?","What will you take from the whole letter into your life? Write one commitment."]];
+var CQ=[
+["Paul prays that the Colossians will know God’s will and live for Him (1:9–12). What would you add to your own prayers?","Verses 15–20 describe who Christ is. Which truth about Him stands out most?","You were once far from God and are now reconciled (1:21–22). What does that mean to you?"],
+["Paul says to keep living in Christ, rooted and built up (2:6–7). What helps you stay rooted?","What empty ideas compete for your attention (2:8)?","Christ cancelled the record of debt against us (2:13–14). How does that free you?"],
+["Set your mind on things above (3:1–2). What fills your thoughts most?","Paul lists things to put off and put on (3:5–14). Which one will you work on?","Whatever you do, do it for the Lord (3:17, 23). How does that change your ordinary work?"],
+["Paul asks for prayer for open doors to share Christ (4:2–4). Who can you pray for?","Speak with grace, seasoned with salt (4:6). How can your words help someone this week?","Paul names co-workers and encouragers (4:7–17). Who encourages you, and who could you encourage?"]];
+var RTH=["God’s good news and our need","Made right with God by faith","Peace with God and new life","Struggle and life in the Spirit","God’s mercy and the word of faith","Humility and a living sacrifice","Love, authority, and welcoming others","Christ’s example and the family of faith"];
+var CTH=["Christ is supreme","Complete in Christ","Put on the new self","Pray and live wisely"];
+var CAN=["Read the chapter slowly. Which word or phrase stands out to you?","What does this chapter teach about Jesus?","What does it say about who we are in Christ?","Look for a command or a promise. Which one do you find?","Choose a verse to memorize today. Which one, and why?","How could you live this chapter out with other people?","Review the week: what changed in your thinking? Pray it back to God."];
+function mkRomans(){var w=[];for(var i=0;i<8;i++){var c1=2*i+1,c2=2*i+2,d=[];
+for(var k=0;k<7;k++){if(k<3)d.push({ref:"Romans "+c1,q:[RQ[c1-1][k]]});else if(k<6)d.push({ref:"Romans "+c2,q:[RQ[c2-1][k-3]]});
+else d.push({ref:"Romans "+c2,q:["Look back over Romans "+c1+" and "+c2+". What was the main message?","Which verse stood out most to you this week?","What is one step you will take because of what you read?"]})}
+w.push({theme:RTH[i],days:d})}return w}
+function mkCol(){var w=[];for(var i=0;i<4;i++){var d=[];for(var k=0;k<7;k++)d.push({ref:"Colossians "+(i+1),q:k<6?[CAN[k],CQ[i][k%3]]:[CAN[6]]});w.push({theme:CTH[i],days:d})}return w}
 var PLANS=[
+{id:"romans-project",name:"The Romans Project",desc:"8 weeks, two chapters a week, with daily reflection questions.",book:"Romans",c:"ocean",weeks:mkRomans()},
+{id:"colossian-challenge",name:"The Colossian Challenge",desc:"4 weeks, one chapter a week reread daily, with daily questions.",book:"Colossians",c:"sunset",weeks:mkCol()},
 {id:"john",name:"The Gospel of John",desc:"One chapter a day for 21 days.",book:"John",days:21,c:"purple"},
 {id:"proverbs",name:"Proverbs for Daily Wisdom",desc:"One chapter a day for 31 days.",book:"Proverbs",days:31,c:"gold"},
-{id:"mark",name:"Mark: The Life of Jesus",desc:"One chapter a day for 16 days.",book:"Mark",days:16,c:"sunset"},
-{id:"romans",name:"Romans: The Gospel Explained",desc:"One chapter a day for 16 days.",book:"Romans",days:16,c:"ocean"}];
-var studyVis=false;
+{id:"mark",name:"Mark: The Life of Jesus",desc:"One chapter a day for 16 days.",book:"Mark",days:16,c:"sunset"}];
+var studyVis=false,selDay=0;
+function planDays(p){if(p._d)return p._d;var o=[];
+if(p.weeks){p.weeks.forEach(function(w,wi){w.days.forEach(function(d,di){o.push({ref:d.ref,q:d.q,wk:wi+1,dw:di+1,theme:w.theme})})})}
+else{for(var i=1;i<=p.days;i++)o.push({ref:p.book+" "+i,q:[]})}
+p._d=o;return o}
 function stGet(){try{return JSON.parse(localStorage.getItem("chen-study"))||{}}catch(e){return{}}}
 function stSet(o){try{localStorage.setItem("chen-study",JSON.stringify(o))}catch(e){}}
 function dstr(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function streakOf(log){var set={};(log||[]).forEach(function(x){set[x]=1});var d=new Date(),n=0;if(!set[dstr(d)])d.setDate(d.getDate()-1);
 while(set[dstr(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function planById(id){for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===id)return PLANS[i];return null}
-function planPct(S,p){var st=(S.p&&S.p[p.id])||{};return Math.round(((st.done||[]).length/p.days)*100)}
+function planPct(S,p){var st=(S.p&&S.p[p.id])||{};return Math.round(((st.done||[]).length/planDays(p).length)*100)}
 function clickData(attr,val){var x=document.createElement("button");x.hidden=true;x.setAttribute(attr,val);document.body.appendChild(x);x.click();x.remove()}
-function openPassage(p,day){var r=window.FLB&&window.FLB.parseRef(p.book+" "+day);
-if(!r||r.b<0||!r.ch){alert("Could not open this reading. Open the Bible tab and find "+p.book+" "+day+".");return}
+function openPassage(p,day){var d=planDays(p)[day-1],r=d&&window.FLB&&window.FLB.parseRef(d.ref);
+if(!r||r.b<0||!r.ch){alert("Could not open this reading. Open the Bible tab and find "+(d?d.ref:p.book)+".");return}
 clickData("data-book",r.b);clickData("data-ch",r.ch)}
 function renderStudy(){var box=document.getElementById("study-box");if(!box)return;
 var S=stGet(),a=planById(S.active),h="";
-if(a){var st=(S.p&&S.p[a.id])||{done:[]},done=st.done||[],n=a.days,next=1;while(next<=n&&done.indexOf(next)>-1)next++;
-var pct=planPct(S,a),sk=streakOf(S.log);
-h+='<div class="sd-today"><small>Your plan</small><h2>'+esc(a.name)+'</h2>';
-if(next>n)h+='<p>Plan complete. Well done!</p>';
-else h+='<p>Day '+next+' of '+n+': '+esc(a.book)+' '+next+'</p><div class="sd-btns"><button type="button" class="sd-go" data-sd-read="'+next+'">Read now</button><button type="button" class="sd-alt" data-sd-done="'+next+'">Mark day done</button></div>';
+if(a){var ds=planDays(a),n=ds.length,st=(S.p&&S.p[a.id])||{done:[]},done=st.done||[],next=1;while(next<=n&&done.indexOf(next)>-1)next++;
+var v=(selDay>=1&&selDay<=n)?selDay:Math.min(next,n),cur=ds[v-1],isDone=done.indexOf(v)>-1,pct=planPct(S,a),sk=streakOf(S.log);
+h+='<div class="sd-today"><small>'+esc(a.name)+(cur.wk?" \u00b7 Week "+cur.wk+", Day "+cur.dw:" \u00b7 Day "+v+" of "+n)+'</small>';
+if(cur.theme)h+='<small>'+esc(cur.theme)+'</small>';
+h+='<h2>'+esc(cur.ref)+'</h2>';
+if(cur.q&&cur.q.length)h+='<p class="sd-qh">Reflect</p><ol class="sd-q">'+cur.q.map(function(q){return '<li>'+esc(q)+'</li>'}).join("")+'</ol>';
+h+='<div class="sd-btns"><button type="button" class="sd-go" data-sd-read="'+v+'">Read now</button><button type="button" class="sd-alt" data-sd-done="'+v+'">'+(isDone?"Done. Tap to undo":"Mark day done")+'</button></div>';
 h+='<div class="sd-bar" role="progressbar" aria-label="Plan progress" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><small>'+done.length+' of '+n+' days done'+(sk?" \u00b7 "+sk+"-day streak":"")+'</small></div>';
-h+='<h3 class="ch-h">All days</h3><div class="sd-days">';
-for(var d=1;d<=n;d++){var ok=done.indexOf(d)>-1;h+='<button type="button" class="sd-d'+(ok?" on":"")+'" data-sd-read="'+d+'" aria-label="Day '+d+(ok?", done":"")+'">'+d+'</button>'}
-h+='</div><button type="button" class="sd-reset" data-sd-reset>Restart this plan</button>'}
+h+='<h3 class="ch-h">All days</h3>';
+function dayBtn(d,label){var ok=done.indexOf(d)>-1;return '<button type="button" class="sd-d'+(ok?" on":"")+(d===v?" sel":"")+'" data-sd-sel="'+d+'" aria-label="'+label+(ok?", done":"")+'">'+(label.match(/Day (\d+)/)||[0,d])[1]+'</button>'}
+if(a.weeks){var idx=0;a.weeks.forEach(function(w,wi){h+='<div class="sd-wk">Week '+(wi+1)+': '+esc(w.theme)+'</div><div class="sd-days">';
+w.days.forEach(function(x,di){idx++;h+=dayBtn(idx,"Week "+(wi+1)+", Day "+(di+1))});h+='</div>'})}
+else{h+='<div class="sd-days">';for(var d=1;d<=n;d++)h+=dayBtn(d,"Day "+d);h+='</div>'}
+h+='<button type="button" class="sd-reset" data-sd-reset>Restart this plan</button>'}
 h+='<h3 class="ch-h">'+(a?"Other plans":"Choose a reading plan")+'</h3>';
 PLANS.forEach(function(p){if(a&&p.id===a.id)return;var pc=planPct(S,p);
 h+='<div class="ch-card"><button type="button" class="ch-main" data-sd-pick="'+p.id+'"><span class="ch-ic" style="background:'+(STB[p.c]||STB.purple)+'">'+esc(p.book.charAt(0))+'</span><span class="ch-tx"><b>'+esc(p.name)+'</b><small>'+esc(p.desc)+'</small>'+(pc?'<em>'+pc+'% done</em>':"")+'</span></button><button type="button" class="ch-fol" data-sd-pick="'+p.id+'">'+(pc?"Continue":"Start")+'</button></div>'});
 h+='<button type="button" class="pr-new" data-go="groups">Study with a group</button>';
 box.innerHTML=h}
 document.addEventListener("click",function(e){var x;
-if((x=e.target.closest("[data-sd-pick]"))){var S=stGet(),id=x.getAttribute("data-sd-pick");S.active=id;S.p=S.p||{};if(!S.p[id])S.p[id]={done:[],start:dstr(new Date())};stSet(S);renderStudy();return}
+if((x=e.target.closest("[data-sd-pick]"))){var S=stGet(),id=x.getAttribute("data-sd-pick");S.active=id;S.p=S.p||{};if(!S.p[id])S.p[id]={done:[],start:dstr(new Date())};stSet(S);selDay=0;renderStudy();return}
+if((x=e.target.closest("[data-sd-sel]"))){selDay=+x.getAttribute("data-sd-sel");renderStudy();var sc=document.querySelector("#study [data-scroll]");if(sc)sc.scrollTop=0;return}
 if((x=e.target.closest("[data-sd-read]"))){var S2=stGet(),p=planById(S2.active);if(p)openPassage(p,+x.getAttribute("data-sd-read"));return}
 if((x=e.target.closest("[data-sd-done]"))){var S3=stGet(),pl=planById(S3.active);if(!pl)return;var day=+x.getAttribute("data-sd-done");S3.p=S3.p||{};var q=S3.p[pl.id]||(S3.p[pl.id]={done:[],start:dstr(new Date())});
-if(q.done.indexOf(day)<0)q.done.push(day);S3.log=S3.log||[];var t=dstr(new Date());if(S3.log.indexOf(t)<0)S3.log.push(t);S3.log=S3.log.slice(-400);stSet(S3);renderStudy();return}
-if(e.target.closest("[data-sd-reset]")){var S4=stGet(),p4=planById(S4.active);if(p4&&confirm("Restart this plan from Day 1?")){S4.p[p4.id]={done:[],start:dstr(new Date())};stSet(S4);renderStudy()}}});
+var at=q.done.indexOf(day);if(at>-1){q.done.splice(at,1)}else{q.done.push(day);S3.log=S3.log||[];var t=dstr(new Date());if(S3.log.indexOf(t)<0)S3.log.push(t);S3.log=S3.log.slice(-400);selDay=0}
+stSet(S3);renderStudy();return}
+if(e.target.closest("[data-sd-reset]")){var S4=stGet(),p4=planById(S4.active);if(p4&&confirm("Restart this plan from Day 1?")){S4.p[p4.id]={done:[],start:dstr(new Date())};stSet(S4);selDay=0;renderStudy()}}});
 function sync(){busy=0;
 var sdv=document.getElementById("study"),sdvis=!!(sdv&&!sdv.hidden);if(sdvis&&!studyVis)renderStudy();studyVis=sdvis;
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels();
