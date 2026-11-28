@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 54</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>CHEN NETWORK is a Christian community app to connect, pray, and grow together.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 55</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -197,16 +197,21 @@ db.from("channel_lives").select("*").is("ended_at",null).gt("started_at",since).
 CLIVE={};if(!r.error)(r.data||[]).forEach(function(x){if(!CLIVE[x.channel_id])CLIVE[x.channel_id]=x});cb()},function(){cb()})}
 function renderLive(){var b=document.getElementById("ch-live");if(!b)return;var l=CLIVE[CUR];
 if(!l){b.innerHTML="";return}var u=safeUrl(l.url);
-b.innerHTML='<div class="live-card"><span class="live-pill">LIVE</span><b>'+esc(l.title)+'</b><div class="live-row">'+(u?'<a class="live-watch" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Watch live</a>':"")+(window.FL_IS_ADMIN?'<button type="button" class="live-end" data-liveend="'+esc(l.id)+'">End live</button>':"")+'</div></div>'}
+b.innerHTML='<div class="live-card"><span class="live-pill">LIVE</span><b>'+esc(l.title)+'</b><div class="live-row">'+(l.mode==="app"?'<button type="button" class="live-watch" data-watch="'+esc(l.id)+'">Watch live</button>':(u?'<a class="live-watch" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Watch live</a>':""))+(window.FL_IS_ADMIN?'<button type="button" class="live-end" data-liveend="'+esc(l.id)+'">End live</button>':"")+'</div></div>'}
 function openGoLive(){closeSt();var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Go live");
-o.innerHTML='<div class="md-card"><h2>Go live</h2><p class="md-sub">Start your live video on YouTube, Facebook or another site, then paste the link here. Members will see LIVE on this channel.</p><label>Title<input id="gl2-t" maxlength="120" placeholder="Sunday Service" autocomplete="off"></label><label>Live link<input id="gl2-u" type="url" inputmode="url" placeholder="https://..." autocomplete="off"></label><p id="gl2-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Go live</button></div></div>';
+o.innerHTML='<div class="md-card"><h2>Go live</h2><label>Title<input id="gl2-t" maxlength="120" placeholder="Sunday Service" autocomplete="off"></label><button type="button" class="md-go gl-cam" data-mode="app">Go live with your camera</button><p class="md-sub gl-or">Or stream from another app and paste the link</p><label>Live link<input id="gl2-u" type="url" inputmode="url" placeholder="https://..." autocomplete="off"></label><p id="gl2-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go" data-mode="link">Go live with link</button></div></div>';
 document.body.appendChild(o);o.querySelector("#gl2-t").focus();
 o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.classList.contains("md-x")){o.remove();return}
-if(b.classList.contains("md-go")){var t=o.querySelector("#gl2-t").value.trim(),u=safeUrl(o.querySelector("#gl2-u").value.trim()),er=o.querySelector("#gl2-e"),db=window.FL_DBC,me=window.FL_USER;
-if(!t){er.textContent="Add a title.";return}if(!u){er.textContent="Paste a valid link that starts with https://";return}if(!db||!me||!CUR){er.textContent="Sign in first.";return}
-b.disabled=true;db.from("channel_lives").insert({channel_id:CUR,title:t,url:u,started_by:me.id}).then(function(r){
-if(r.error){b.disabled=false;er.textContent="Could not start. Only admins can go live.";return}o.remove();loadLives(function(){renderLive();renderTop()})},function(){b.disabled=false;er.textContent="Could not start. Try again."})}})}
+if(!b.classList.contains("md-go"))return;
+var mode=b.getAttribute("data-mode"),t=o.querySelector("#gl2-t").value.trim(),u=safeUrl(o.querySelector("#gl2-u").value.trim()),er=o.querySelector("#gl2-e"),db=window.FL_DBC,me=window.FL_USER;
+if(!t){er.textContent="Add a title.";return}
+if(mode==="link"&&!u){er.textContent="Paste a valid link that starts with https://";return}
+if(!db||!me||!CUR){er.textContent="Sign in first.";return}
+var row={channel_id:CUR,title:t,started_by:me.id,mode:mode};if(mode==="link")row.url=u;
+b.disabled=true;db.from("channel_lives").insert(row).select("id").single().then(function(r){
+if(r.error||!r.data){b.disabled=false;er.textContent="Could not start. Only admins can go live, and the live SQL must be run.";return}
+o.remove();if(mode==="app")startBroadcast(r.data.id);else loadLives(function(){renderLive();renderTop()})},function(){b.disabled=false;er.textContent="Could not start. Try again."})})}
 document.addEventListener("click",function(e){if(e.target.closest("#ch-golive")){openGoLive();return}
 var d=e.target.closest("[data-liveend]");if(d&&window.FL_DBC){d.disabled=true;window.FL_DBC.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",d.getAttribute("data-liveend")).then(function(){loadLives(function(){renderLive();renderTop()})},function(){d.disabled=false})}});
 
@@ -240,6 +245,40 @@ o.remove();loadVideos()},function(){fail("Could not save. Try again.")})},functi
 document.addEventListener("click",function(e){if(e.target.closest("#ch-upvid")){openUpload();return}
 var d=e.target.closest("[data-vdel]");if(d&&window.FL_DBC&&confirm("Delete this video?")){var db=window.FL_DBC,p=d.getAttribute("data-path");
 d.disabled=true;db.from("channel_videos").delete().eq("id",d.getAttribute("data-vdel")).then(function(){if(p)db.storage.from("post-videos").remove([p]);loadVideos()},function(){d.disabled=false})}});
+
+/* ---- In-app live video (LiveKit). Tokens come from the livekit-token Supabase function. ---- */
+var LK_URL="wss://chen-network-3o2cb1m6.livekit.cloud",LK_SRC="https://cdn.jsdelivr.net/npm/livekit-client@2.15.4/dist/livekit-client.umd.min.js",LKR=null,LKT=null,WL=null;
+function loadLk(cb,err){if(window.LivekitClient){cb();return}var s=document.createElement("script");s.src=LK_SRC;s.onload=cb;s.onerror=function(){err("Could not load the video tools. Check your connection.")};document.head.appendChild(s)}
+function getToken(pub,cb,err){var db=window.FL_DBC;if(!db||!db.functions||!CUR){err("Could not connect. Try again.");return}
+db.functions.invoke("livekit-token",{body:{channelId:CUR,publish:!!pub}}).then(function(r){
+if(r.error||!r.data||!r.data.token){err(pub?"Could not start. Only admins can broadcast.":"This live is not available right now.");return}cb(r.data)},function(){err("Could not connect. Try again.")})}
+function closeLv(){if(LKR){try{LKR.disconnect()}catch(e){}LKR=null}if(LKT){clearInterval(LKT);LKT=null}if(WL){try{WL.release()}catch(e){}WL=null}document.querySelectorAll(".lv-ov").forEach(function(o){o.remove()})}
+function lvOverlay(kind){closeLv();var o=document.createElement("div");o.className="lv-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",kind==="host"?"Broadcasting live":"Watching live");
+o.innerHTML='<video id="lv-v" playsinline autoplay'+(kind==="host"?" muted":"")+'></video><div class="lv-top"><span class="live-pill">LIVE</span><span id="lv-n"></span></div><p id="lv-s" role="status">Connecting...</p><div class="lv-bar">'+(kind==="host"?'<button type="button" id="lv-mic">Mute</button><button type="button" id="lv-flip">Flip camera</button><button type="button" id="lv-end" class="lv-red">End live</button>':'<button type="button" id="lv-close" class="lv-red">Leave</button>')+'</div>';
+document.body.appendChild(o);return o}
+function endLiveRow(id){var db=window.FL_DBC;if(db&&id)db.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",id).then(function(){},function(){})}
+function startBroadcast(liveId){var o=lvOverlay("host"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v"),facing="user",micOn=true;
+function abort(m){st.hidden=false;st.textContent=m;endLiveRow(liveId);setTimeout(function(){closeLv();loadLives(function(){renderLive();renderTop()})},3200)}
+loadLk(function(){getToken(true,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true,dynacast:true});LKR=room;
+room.on(L.RoomEvent.Disconnected,function(){if(LKR===room){st.hidden=false;st.textContent="Disconnected from the live."}});
+room.connect(d.url||LK_URL,d.token).then(function(){return room.localParticipant.enableCameraAndMicrophone()}).then(function(){
+var p=room.localParticipant.getTrackPublication(L.Track.Source.Camera);if(p&&p.videoTrack)p.videoTrack.attach(v);
+st.textContent="You are live";setTimeout(function(){st.hidden=true},2500);
+LKT=setInterval(function(){var n=o.querySelector("#lv-n");if(n)n.textContent=room.remoteParticipants.size+" watching"},3000);
+if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){WL=w},function(){})}).catch(function(){abort("Could not start the camera. Allow camera and microphone access, then try again.")})},abort)},abort);
+o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.id==="lv-end"){endLiveRow(liveId);closeLv();loadLives(function(){renderLive();renderTop()});return}
+if(b.id==="lv-mic"&&LKR){micOn=!micOn;LKR.localParticipant.setMicrophoneEnabled(micOn);b.textContent=micOn?"Mute":"Unmute";return}
+if(b.id==="lv-flip"&&LKR){facing=facing==="user"?"environment":"user";var p=LKR.localParticipant.getTrackPublication(window.LivekitClient.Track.Source.Camera);if(p&&p.videoTrack)p.videoTrack.restartTrack({facingMode:facing}).catch(function(){})}})}
+function watchLive(){var o=lvOverlay("view"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v");
+function fail(m){st.hidden=false;st.textContent=m}
+loadLk(function(){getToken(false,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true});LKR=room;
+room.on(L.RoomEvent.TrackSubscribed,function(t){if(t.kind==="video"){t.attach(v);st.hidden=true}else if(t.kind==="audio"){var a=t.attach();a.style.display="none";o.appendChild(a)}});
+room.on(L.RoomEvent.ParticipantDisconnected,function(){if(!room.remoteParticipants.size)fail("The live has ended.")});
+room.on(L.RoomEvent.Disconnected,function(){if(LKR===room)fail("The live has ended.")});
+room.connect(d.url||LK_URL,d.token).then(function(){try{room.startAudio()}catch(e){}st.hidden=false;st.textContent=room.remoteParticipants.size?"Loading video...":"Waiting for the broadcaster..."}).catch(function(){fail("Could not connect to the live.")})},fail)},fail);
+o.addEventListener("click",function(e){if(e.target.closest("#lv-close"))closeLv()})}
+document.addEventListener("click",function(e){if(e.target.closest("[data-watch]"))watchLive()});
 function sync(){var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels();var c1=document.getElementById("channel");if(c1&&!c1.hidden)loadChannelPosts();var sv=document.getElementById("saved");if(sv&&!sv.hidden)showSaved();decorate();var pr=document.getElementById("prayers");if(pr&&!pr.hidden)loadPrayers();busy=0;var t=cur();if(!t)return;
 document.querySelectorAll("nav.hx-nav button").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 function queue(){if(!busy){busy=1;requestAnimationFrame(sync)}}
