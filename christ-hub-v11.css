@@ -339,21 +339,11 @@ html:not([data-theme="light"]) .md-card{background:#1A1048;color:#F1EEFF}
 .md-row button{border:0;border-radius:20px;padding:11px 20px;font:700 14px Inter,sans-serif;cursor:pointer}
 .md-x{background:rgba(120,110,190,.15);color:inherit}.md-go{background:#5B2BE0;color:#fff}
 
-/* ===== v11q: channel live ===== */
-.live-pill{display:inline-block;background:#E5173F;color:#fff;font:800 11px Inter,sans-serif;letter-spacing:.6px;padding:3px 8px;border-radius:10px;vertical-align:middle}
-.live-card{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#b3122f,#5B2BE0);box-shadow:0 4px 14px rgba(179,18,47,.35)}
-.live-card b{font-size:17px}
-.live-card .live-pill{align-self:flex-start;background:#fff;color:#E5173F}
-.live-row{display:flex;gap:10px;flex-wrap:wrap}
-.live-watch{display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:21px;background:#fff;color:#7a0e24;font:800 14px Inter,sans-serif;text-decoration:none}
-.live-end{min-height:42px;padding:0 18px;border-radius:21px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
-.live-go{display:block;width:100%;margin-top:12px;min-height:46px;border:0;border-radius:23px;background:#E5173F;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
+/* ===== v11q: shared modal text ===== */
 .md-sub{margin:0 0 12px;font-size:13.5px;line-height:1.45;opacity:.85}
-#gl2-e{min-height:18px;margin:6px 0;color:#E5173F;font-size:13px;font-weight:600}
 
 /* ===== v11r: channel videos ===== */
 .ch-adm{display:flex;gap:10px;margin-top:12px}
-.ch-adm .live-go{margin-top:0;width:auto;flex:1}
 .vd-up{flex:1;min-height:46px;border:0;border-radius:23px;background:#5B2BE0;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
 .ch-h{margin:6px 2px 10px;font:800 17px Inter,sans-serif}
 .vd-card{background:#fff;color:#1b1340;border:1px solid #e4e2f0;border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 10px rgba(40,20,120,.08)}
@@ -362,19 +352,6 @@ html:not([data-theme="light"]) .vd-card{background:linear-gradient(145deg,#24166
 .vd-hd{display:flex;align-items:center;gap:8px;padding:10px 12px}
 .vd-hd b{display:block;font-size:15px}
 .vd-hd small{color:#7a77a0}
-
-/* ===== v11s: in-app live video ===== */
-.lv-ov{position:fixed;inset:0;z-index:10000;background:#000;color:#fff;font-family:Inter,sans-serif;display:flex;flex-direction:column}
-.lv-ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.lv-top{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;display:flex;align-items:center;gap:10px;z-index:2;font-weight:700;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-.lv-ov #lv-s{position:absolute;left:0;right:0;top:45%;z-index:2;text-align:center;padding:0 24px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.lv-ov #lv-s[hidden]{display:none}
-.lv-bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;justify-content:center;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.7))}
-.lv-bar button{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:rgba(255,255,255,.2);color:#fff;font:700 14px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-.lv-bar .lv-red{background:#E5173F}
-.gl-cam{display:block;width:100%;min-height:48px;margin:4px 0 8px;border:0;border-radius:24px;background:#E5173F;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
-.gl-or{margin:6px 0 10px;text-align:center}
-button.live-watch{border:0;cursor:pointer}
 
 /* ===== v11t: Bible Study ===== */
 #menu .mn-grid [data-go="study"]{order:6}
@@ -458,34 +435,3 @@ html:not([data-theme="light"]) .ins-rt small{color:#B9B3E6}
 .ins-fr:first-of-type{border-top:0}
 .ins-fr span{flex:1}.ins-fr b{font:800 16px Inter,sans-serif}
 
-/* ===== v11x: Birthdays this week on Home ===== */
-#bd-box{margin-bottom:14px}
-#bd-box .bd-card{background:#fff!important;color:#1b1340!important;border:1px solid #e4e2f0!important;border-radius:18px!important;padding:14px!important;margin:0!important;box-shadow:0 2px 10px rgba(40,20,120,.08)!important}
-html:not([data-theme="light"]) #bd-box .bd-card{background:linear-gradient(145deg,#241660,#1A1048)!important;color:#F1EEFF!important;border-color:rgba(255,255,255,.12)!important}
-#bd-box .bd-card h2{font-size:0!important;margin:0 0 6px!important;line-height:1}
-#bd-box .bd-card h2::before{content:"Birthdays this week";font:800 17px Inter,sans-serif}
-#bd-box .bd-card.bd-empty h2::before{content:"Birthdays this week"}
-#bd-box .bd-list{list-style:none;margin:0;padding:0}
-#bd-box .bd-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(120,110,190,.18)}
-#bd-box .bd-list li:first-child{border-top:0}
-#bd-box .bd-list .tx{flex:1;min-width:0}
-#bd-box .bd-list b{display:block;font-size:15px}
-#bd-box .bd-list small{color:#6b6890;font-weight:600;font-size:12.5px}
-html:not([data-theme="light"]) #bd-box .bd-list small{color:#B9B3E6}
-#bd-box .bd-wish,#bd-box .bd-add{min-height:42px;padding:0 18px;border:0;border-radius:21px;background:#5B2BE0;color:#fff;font:700 13.5px Inter,sans-serif;cursor:pointer}
-#bd-box .bd-empty p{margin:0 0 10px;color:#6b6890;font:500 14px/1.45 Inter,sans-serif}
-html:not([data-theme="light"]) #bd-box .bd-empty p{color:#B9B3E6}
-#bd-box .bd-me{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;padding:14px;border-radius:18px;color:#241500;background:linear-gradient(135deg,#ffc21a,#ff9a3c)}
-#bd-box .bd-me b{font:800 17px Inter,sans-serif}
-#bd-box .bd-me span{font:600 13.5px Inter,sans-serif}
-
-/* ===== v11y: steady birthday placeholder (shows only while the birthday box is empty) ===== */
-#bd-wrap{margin-bottom:14px}
-#bd-wrap #bd-box{margin-bottom:0}
-#bd-empty{display:none;background:#fff;color:#1b1340;border:1px solid #e4e2f0;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(40,20,120,.08)}
-#bd-box:empty + #bd-empty{display:block}
-html:not([data-theme="light"]) #bd-empty{background:linear-gradient(145deg,#241660,#1A1048);color:#F1EEFF;border-color:rgba(255,255,255,.12)}
-#bd-empty h2{margin:0 0 6px;font:800 17px Inter,sans-serif}
-#bd-empty p{margin:0 0 10px;color:#6b6890;font:500 14px/1.45 Inter,sans-serif}
-html:not([data-theme="light"]) #bd-empty p{color:#B9B3E6}
-#bd-empty .bd-add{min-height:42px;padding:0 18px;border:0;border-radius:21px;background:#5B2BE0;color:#fff;font:700 13.5px Inter,sans-serif;cursor:pointer}

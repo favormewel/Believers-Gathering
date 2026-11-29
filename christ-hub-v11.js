@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 65</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 66</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -133,31 +133,31 @@ function canPost(c){var u=window.FL_USER;return !!(u&&c&&(window.FL_IS_ADMIN||c.
 function curCh(){for(var i=0;i<CHS.length;i++)if(CHS[i].id===CUR)return CHS[i];return null}
 function mkChannels(){
 mkScr("channels","Channels",'<button type="button" class="pr-new" id="ch-new" hidden>New channel</button><div id="ch-list"></div>',"home");
-mkScr("channel","Channel",'<div id="ch-live"></div><div id="ch-info"></div><div id="ch-comp"></div><div id="ch-vids"></div><div id="ch-posts"></div>',"channels")}
+mkScr("channel","Channel",'<div id="ch-info"></div><div id="ch-comp"></div><div id="ch-vids"></div><div id="ch-posts"></div>',"channels")}
 function loadChannels(force){var db=window.FL_DBC,box=document.getElementById("ch-list");if(!box)return;
 if(!db||!window.FL_USER){box.innerHTML='<p class="pr-note">Sign in to see channels.</p>';return}
 if(!force&&Date.now()<chAt)return;chAt=Date.now()+15000;
 if(!CHS.length){try{CHS=JSON.parse(localStorage.getItem("chen-ch"))||[]}catch(e){CHS=[]}
 if(CHS.length)renderChannels();else box.innerHTML='<p class="pr-note">Loading channels...</p>'}
-var pend=4,bad=false;function done(){if(--pend===0&&!bad)renderChannels()}
+var pend=3,bad=false;function done(){if(--pend===0&&!bad)renderChannels()}
 db.from("channels").select("id,name,description,color,created_by").order("created_at",{ascending:true}).then(function(r){
 if(r.error){bad=true;chAt=Date.now()+60000;box.innerHTML='<p class="pr-note">Channels are not set up yet. Run the channels SQL in Supabase first.</p>';return}
 CHS=r.data||[];try{localStorage.setItem("chen-ch",JSON.stringify(CHS))}catch(e){}done()},function(){bad=true;chAt=Date.now()+60000;if(!CHS.length)box.innerHTML='<p class="pr-note">Could not load channels. Check your connection.</p>'});
 db.from("channel_follows").select("channel_id").then(function(f){CFOL={};((f&&f.data)||[]).forEach(function(x){CFOL[x.channel_id]=1});done()},done);
 db.rpc("channel_follower_counts").then(function(c){CCNT={};((c&&c.data)||[]).forEach(function(x){CCNT[x.channel_id]=Number(x.n)});done()},done);
-loadLives(done)}
+}
 function renderChannels(){var box=document.getElementById("ch-list");if(!box)return;
 var nb=document.getElementById("ch-new");if(nb)nb.hidden=!window.FL_IS_ADMIN;
 if(!CHS.length){box.innerHTML='<p class="pr-note">No channels yet.'+(window.FL_IS_ADMIN?' Tap New channel to start one.':' Check back soon.')+'</p>';return}
 box.innerHTML=CHS.map(function(c){var f=CFOL[c.id],n=CCNT[c.id];
-return '<div class="ch-card"><button type="button" class="ch-main" data-chn="'+esc(c.id)+'"><span class="ch-ic" style="background:'+(STB[c.color]||STB.purple)+'">'+esc((c.name||"C").charAt(0).toUpperCase())+'</span><span class="ch-tx"><b>'+esc(c.name)+(CLIVE[c.id]?' <span class="live-pill">LIVE</span>':'')+'</b><small>'+esc(c.description||"")+'</small>'+(n?'<em>'+n+(n===1?" follower":" followers")+'</em>':"")+'</span></button><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'}).join("")}
+return '<div class="ch-card"><button type="button" class="ch-main" data-chn="'+esc(c.id)+'"><span class="ch-ic" style="background:'+(STB[c.color]||STB.purple)+'">'+esc((c.name||"C").charAt(0).toUpperCase())+'</span><span class="ch-tx"><b>'+esc(c.name)+'</b><small>'+esc(c.description||"")+'</small>'+(n?'<em>'+n+(n===1?" follower":" followers")+'</em>':"")+'</span></button><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'}).join("")}
 function renderTop(){var t=document.getElementById("ch-info"),c=curCh();if(!t||!c)return;
 var h=document.querySelector("#channel header h1");if(h)h.textContent=c.name;
 var f=CFOL[c.id],n=CCNT[c.id];
-t.innerHTML='<div class="ch-infoc"><p>'+esc(c.description||"Updates from our leaders.")+'</p><div class="ch-row"><small>'+(n?n+(n===1?" follower":" followers"):"")+'</small><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'+(window.FL_IS_ADMIN?'<div class="ch-adm">'+(!CLIVE[c.id]?'<button type="button" class="live-go" id="ch-golive">Go live</button>':"")+'<button type="button" class="vd-up" id="ch-upvid">Upload video</button></div>':"")+'</div>';
+t.innerHTML='<div class="ch-infoc"><p>'+esc(c.description||"Updates from our leaders.")+'</p><div class="ch-row"><small>'+(n?n+(n===1?" follower":" followers"):"")+'</small><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'+(window.FL_IS_ADMIN?'<div class="ch-adm"><button type="button" class="vd-up" id="ch-upvid">Upload video</button></div>':"")+'</div>';
 var cp=document.getElementById("ch-comp");
 if(cp&&compFor!==CUR){compFor=CUR;cp.innerHTML=canPost(c)?'<div class="ch-compc"><textarea id="ch-t" maxlength="1000" placeholder="Share an update with followers" aria-label="Channel post"></textarea><div id="ch-pv"></div><p id="ch-e" role="alert"></p><div class="ch-cr"><button type="button" class="ch-ph" id="ch-addph">Add photo</button><input type="file" id="ch-pf" accept="image/*" hidden><button type="button" class="pr-new" id="ch-post">Post to channel</button></div></div>':""}}
-function openChannel(id){CUR=id;track("channel_open",id);cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadLives(function(){renderLive();renderTop()});loadVideos()}
+function openChannel(id){CUR=id;track("channel_open",id);cpAt=0;compFor=null;renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadVideos()}
 var HASIMG=true;
 function loadChannelPosts(force){var box=document.getElementById("ch-posts"),db=window.FL_DBC;if(!box||!CUR||!db)return;
 if(!force&&Date.now()-cpAt<20000)return;cpAt=Date.now();var id=CUR;
@@ -215,32 +215,7 @@ if(e.target.closest("#ch-post")){postChannel();return}
 var d=e.target.closest("[data-chdel]");if(d&&window.FL_DBC&&confirm("Delete this post?")){var id=d.getAttribute("data-chdel");
 var pth=d.getAttribute("data-path");window.FL_DBC.from("channel_posts").delete().eq("id",id).then(function(){if(pth)window.FL_DBC.storage.from("post-images").remove([pth]);loadChannelPosts(true)},function(){})}});
 
-/* ---- Channel live: an admin pastes a YouTube/Facebook live link; the channel shows LIVE ---- */
-var CLIVE={};
 function safeUrl(u){try{var x=new URL(u);return(x.protocol==="https:"||x.protocol==="http:")?x.href:""}catch(e){return""}}
-function loadLives(cb){var db=window.FL_DBC;if(!db){cb();return}var since=new Date(Date.now()-432e5).toISOString();
-db.from("channel_lives").select("id,channel_id,title,url,mode,started_at").is("ended_at",null).gt("started_at",since).order("started_at",{ascending:false}).limit(50).then(function(r){
-CLIVE={};if(!r.error)(r.data||[]).forEach(function(x){if(!CLIVE[x.channel_id])CLIVE[x.channel_id]=x});cb()},function(){cb()})}
-function renderLive(){var b=document.getElementById("ch-live");if(!b)return;var l=CLIVE[CUR];
-if(!l){b.innerHTML="";return}var u=safeUrl(l.url);
-b.innerHTML='<div class="live-card"><span class="live-pill">LIVE</span><b>'+esc(l.title)+'</b><div class="live-row">'+(l.mode==="app"?'<button type="button" class="live-watch" data-watch="'+esc(l.id)+'">Watch live</button>':(u?'<a class="live-watch" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Watch live</a>':""))+(window.FL_IS_ADMIN?'<button type="button" class="live-end" data-liveend="'+esc(l.id)+'">End live</button>':"")+'</div></div>'}
-function openGoLive(){closeSt();var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Go live");
-o.innerHTML='<div class="md-card"><h2>Go live</h2><label>Title<input id="gl2-t" maxlength="120" placeholder="Sunday Service" autocomplete="off"></label><button type="button" class="md-go gl-cam" data-mode="app">Go live with your camera</button><p class="md-sub gl-or">Or stream from another app and paste the link</p><label>Live link<input id="gl2-u" type="url" inputmode="url" placeholder="https://..." autocomplete="off"></label><p id="gl2-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go" data-mode="link">Go live with link</button></div></div>';
-document.body.appendChild(o);o.querySelector("#gl2-t").focus();
-o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-if(b.classList.contains("md-x")){o.remove();return}
-if(!b.classList.contains("md-go"))return;
-var mode=b.getAttribute("data-mode"),t=o.querySelector("#gl2-t").value.trim(),u=safeUrl(o.querySelector("#gl2-u").value.trim()),er=o.querySelector("#gl2-e"),db=window.FL_DBC,me=window.FL_USER;
-if(!t){er.textContent="Add a title.";return}
-if(mode==="link"&&!u){er.textContent="Paste a valid link that starts with https://";return}
-if(!db||!me||!CUR){er.textContent="Sign in first.";return}
-var row={channel_id:CUR,title:t,started_by:me.id,mode:mode};if(mode==="link")row.url=u;
-b.disabled=true;db.from("channel_lives").insert(row).select("id").single().then(function(r){
-if(r.error||!r.data){b.disabled=false;er.textContent="Could not start. Only admins can go live, and the live SQL must be run.";return}
-o.remove();track("live_start",CUR);if(mode==="app")startBroadcast(r.data.id);else loadLives(function(){renderLive();renderTop()})},function(){b.disabled=false;er.textContent="Could not start. Try again."})})}
-document.addEventListener("click",function(e){if(e.target.closest("#ch-golive")){openGoLive();return}
-var d=e.target.closest("[data-liveend]");if(d&&window.FL_DBC){d.disabled=true;window.FL_DBC.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",d.getAttribute("data-liveend")).then(function(){loadLives(function(){renderLive();renderTop()})},function(){d.disabled=false})}});
-
 /* ---- Channel videos: admins upload recorded videos, members watch in the app ---- */
 var VMAX=52428800;
 function loadVideos(){var box=document.getElementById("ch-vids"),db=window.FL_DBC;if(!box||!CUR||!db)return;var id=CUR;
@@ -271,52 +246,6 @@ o.remove();loadVideos()},function(){fail("Could not save. Try again.")})},functi
 document.addEventListener("click",function(e){if(e.target.closest("#ch-upvid")){openUpload();return}
 var d=e.target.closest("[data-vdel]");if(d&&window.FL_DBC&&confirm("Delete this video?")){var db=window.FL_DBC,p=d.getAttribute("data-path");
 d.disabled=true;db.from("channel_videos").delete().eq("id",d.getAttribute("data-vdel")).then(function(){if(p)db.storage.from("post-videos").remove([p]);loadVideos()},function(){d.disabled=false})}});
-
-/* ---- In-app live video (LiveKit). Tokens come from the livekit-token Supabase function. ---- */
-var LK_URL="wss://chen-network-3o2cb1m6.livekit.cloud",LK_SRC="https://cdn.jsdelivr.net/npm/livekit-client@2.15.4/dist/livekit-client.umd.min.js",LKR=null,LKT=null,WL=null;
-function loadLk(cb,err){if(window.LivekitClient){cb();return}var s=document.createElement("script");s.src=LK_SRC;s.onload=cb;s.onerror=function(){err("Could not load the video tools. Check your connection.")};document.head.appendChild(s)}
-function lkWhy(code,status){
-if(code==="admins only")return "Your account is not marked as an admin, so it cannot broadcast.";
-if(code==="sign in"||status===401)return "Please sign out and sign in again, then try.";
-if(code==="not live")return "This live is not available right now.";
-if(code==="no channel")return "That channel was not found.";
-if(code==="missing secrets")return "The LiveKit secrets are missing in Supabase. Add LIVEKIT_API_KEY and LIVEKIT_API_SECRET.";
-if(status===404)return "The livekit-token function was not found in Supabase. Check its name.";
-if(status===500||code==="server error")return "The live service is not set up correctly yet. Check the function secrets in Supabase.";
-return "Could not connect"+(status?" (code "+status+")":"")+". Try again."}
-function getToken(pub,cb,err){var db=window.FL_DBC;if(!db||!db.functions||!CUR){err("Could not connect. Try again.");return}
-db.functions.invoke("livekit-token",{body:{channelId:CUR,publish:!!pub}}).then(function(r){
-if(!r.error&&r.data&&r.data.token){cb(r.data);return}
-var c=r.error&&r.error.context;
-if(c&&typeof c.json==="function"){c.json().then(function(j){err(lkWhy(j&&j.error,c.status))},function(){err(lkWhy("",c.status))})}
-else err(lkWhy("",0))},function(){err("Could not connect. Check your internet and try again.")})}
-function closeLv(){if(LKR){try{LKR.disconnect()}catch(e){}LKR=null}if(LKT){clearInterval(LKT);LKT=null}if(WL){try{WL.release()}catch(e){}WL=null}document.querySelectorAll(".lv-ov").forEach(function(o){o.remove()})}
-function lvOverlay(kind){closeLv();var o=document.createElement("div");o.className="lv-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",kind==="host"?"Broadcasting live":"Watching live");
-o.innerHTML='<video id="lv-v" playsinline autoplay'+(kind==="host"?" muted":"")+'></video><div class="lv-top"><span class="live-pill">LIVE</span><span id="lv-n"></span></div><p id="lv-s" role="status">Connecting...</p><div class="lv-bar">'+(kind==="host"?'<button type="button" id="lv-mic">Mute</button><button type="button" id="lv-flip">Flip camera</button><button type="button" id="lv-end" class="lv-red">End live</button>':'<button type="button" id="lv-close" class="lv-red">Leave</button>')+'</div>';
-document.body.appendChild(o);return o}
-function endLiveRow(id){var db=window.FL_DBC;if(db&&id)db.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",id).then(function(){},function(){})}
-function startBroadcast(liveId){var o=lvOverlay("host"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v"),facing="user",micOn=true;
-function abort(m){st.hidden=false;st.textContent=m;endLiveRow(liveId);setTimeout(function(){closeLv();loadLives(function(){renderLive();renderTop()})},7000)}
-loadLk(function(){getToken(true,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true,dynacast:true});LKR=room;
-room.on(L.RoomEvent.Disconnected,function(){if(LKR===room){st.hidden=false;st.textContent="Disconnected from the live."}});
-room.connect(d.url||LK_URL,d.token).then(function(){return room.localParticipant.enableCameraAndMicrophone()}).then(function(){
-var p=room.localParticipant.getTrackPublication(L.Track.Source.Camera);if(p&&p.videoTrack)p.videoTrack.attach(v);
-st.textContent="You are live";setTimeout(function(){st.hidden=true},2500);
-LKT=setInterval(function(){var n=o.querySelector("#lv-n");if(n)n.textContent=room.remoteParticipants.size+" watching"},3000);
-if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){WL=w},function(){})}).catch(function(){abort("Could not start the camera. Allow camera and microphone access, then try again.")})},abort)},abort);
-o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-if(b.id==="lv-end"){endLiveRow(liveId);closeLv();loadLives(function(){renderLive();renderTop()});return}
-if(b.id==="lv-mic"&&LKR){micOn=!micOn;LKR.localParticipant.setMicrophoneEnabled(micOn);b.textContent=micOn?"Mute":"Unmute";return}
-if(b.id==="lv-flip"&&LKR){facing=facing==="user"?"environment":"user";var p=LKR.localParticipant.getTrackPublication(window.LivekitClient.Track.Source.Camera);if(p&&p.videoTrack)p.videoTrack.restartTrack({facingMode:facing}).catch(function(){})}})}
-function watchLive(){track("live_watch",CUR);var o=lvOverlay("view"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v");
-function fail(m){st.hidden=false;st.textContent=m}
-loadLk(function(){getToken(false,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true});LKR=room;
-room.on(L.RoomEvent.TrackSubscribed,function(t){if(t.kind==="video"){t.attach(v);st.hidden=true}else if(t.kind==="audio"){var a=t.attach();a.style.display="none";o.appendChild(a)}});
-room.on(L.RoomEvent.ParticipantDisconnected,function(){if(!room.remoteParticipants.size)fail("The live has ended.")});
-room.on(L.RoomEvent.Disconnected,function(){if(LKR===room)fail("The live has ended.")});
-room.connect(d.url||LK_URL,d.token).then(function(){try{room.startAudio()}catch(e){}st.hidden=false;st.textContent=room.remoteParticipants.size?"Loading video...":"Waiting for the broadcaster..."}).catch(function(){fail("Could not connect to the live.")})},fail)},fail);
-o.addEventListener("click",function(e){if(e.target.closest("#lv-close"))closeLv()})}
-document.addEventListener("click",function(e){if(e.target.closest("[data-watch]"))watchLive()});
 
 /* ---- Bible Study: reading plans (progress is saved on this phone) ---- */
 var RQ=[
@@ -432,7 +361,6 @@ return ["CHEN NETWORK weekly summary",
 "App opens this week: "+(c.opens||0)+" ("+chg(c.opens,p.opens)+")",
 "Group messages this week: "+(c.messages||0)+" ("+chg(c.messages,p.messages)+")",
 "Channel visits this week: "+(c.channel_opens||0),
-"Live views this week: "+(c.live_watch||0),
 "Bible study days completed this week: "+(c.study_done||0),
 "App opens in total: "+(o.total||0),
 g?"Most active group (30 days): "+g.name+" ("+g.n+" messages)":"",
@@ -455,7 +383,7 @@ var r=Math.round(100*x.returning/mx),n=Math.round(100*x.newcomers/mx),t=Math.rou
 return '<div class="ins-b"><div class="ins-st" style="height:'+Math.max(3,t)+'%"><i class="o" style="flex:'+oth+'"></i><i class="n" style="flex:'+n+'"></i><i class="r" style="flex:'+r+'"></i></div><span>'+esc(fmtD(x.start))+'</span></div>'}).join("")+'</div><div class="ins-leg"><span><i class="r"></i>Came back</span><span><i class="n"></i>New</span><span><i class="o"></i>Returned after a break</span></div><p class="ins-sub">'+back+'% of last week\u2019s members came back this week.</p></div>';
 h+='<div class="ins-card"><h3>Most active groups</h3><p class="ins-sub">Messages in the last 30 days.</p>'+listHTML(INS.top_groups||[],"n",function(x){return x.n+" messages"})+'</div>';
 h+='<div class="ins-card"><h3>Most visited channels</h3><p class="ins-sub">Last 30 days.</p>'+listHTML(INS.top_channels||[],"opens",function(x){return x.opens+" visits, "+x.posts+" posts"})+'</div>';
-var names=[["channel_open","Channel visits"],["live_start","Lives started"],["live_watch","Live views"],["video_play","Video plays"],["study_read","Bible study readings"],["study_done","Study days completed"]];
+var names=[["channel_open","Channel visits"],["video_play","Video plays"],["study_read","Bible study readings"],["study_done","Study days completed"]];
 h+='<div class="ins-card"><h3>New features, last 30 days</h3>'+names.map(function(k){var f=F[k[0]]||{cur:0,prev:0};return '<div class="ins-fr"><span>'+k[1]+'</span><b>'+(f.cur||0)+'</b>'+dlt(f.cur,f.prev)+'</div>'}).join("")+'<p class="ins-sub">Compared with the 30 days before. Counting starts when you run the insights SQL and update the app.</p></div>';
 h+='<h3 class="ch-h">Detailed numbers</h3>';
 box.innerHTML=h}
@@ -476,21 +404,13 @@ var t=cur();if(!t)return;
 var nv=document.querySelector("#app section:not([hidden]) nav.hx-nav");if(!nv)return;
 nv.querySelectorAll("button").forEach(function(b){var on=b.dataset.tab===t;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}})}
 
-var BUILT=false,dq=0,lvAt=0;
+var BUILT=false,dq=0;
 function feedObs(){var f=document.getElementById("hx-feed");if(!f||f.dataset.obs)return;f.dataset.obs="1";
 new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate()})}}).observe(f,{childList:true});decorate()}
 function tick(){var c1=document.getElementById("channel");
-if(c1&&!c1.hidden){loadChannelPosts();if(Date.now()-lvAt>20000){lvAt=Date.now();loadLives(function(){renderLive();renderTop()})}}
+if(c1&&!c1.hidden)loadChannelPosts();
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}
 
-function placeBd(){var bd=document.getElementById("bd-box"),f=document.getElementById("hx-feed"),cm=document.querySelector("#home .hx-cmp");if(!bd||!cm)return;
-var w=document.getElementById("bd-wrap");
-if(!w){w=document.createElement("div");w.id="bd-wrap";
-var e=document.createElement("section");e.id="bd-empty";e.setAttribute("aria-label","Birthdays");e.innerHTML='<h2>Birthdays this week</h2><p>No birthdays this week.</p><button type="button" class="bd-add" data-go="birthday">Add your birthday</button>';
-w.appendChild(e);cm.after(w)}
-if(bd.parentNode!==w)w.insertBefore(bd,w.firstChild);
-var h=f&&f.previousElementSibling&&f.previousElementSibling.classList.contains("hx-sec")?f.previousElementSibling:f;
-if(h&&h.parentNode===w.parentNode){if(h.previousElementSibling!==w)h.before(w)}else if(cm.nextElementSibling!==w)cm.after(w)}
 function queue(){if(!busy){busy=1;requestAnimationFrame(sync)}}
 new MutationObserver(queue).observe(document.getElementById("app")||document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 document.addEventListener("click",function(e){if(e.target.closest("nav.hx-nav"))setTimeout(sync,60)});
@@ -499,6 +419,6 @@ if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();placeBd();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+function av(){if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
 setInterval(av,3000);av();place();sync();
 })();

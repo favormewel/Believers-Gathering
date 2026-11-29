@@ -43,7 +43,6 @@ function build(){
     tile("install","Install app",'data-mn="install" id="mn-install" hidden',G.bl)+
     '<a class="mn-t" href="admin.html" data-adm hidden>'+ico("shield",G.rd)+'<span class="lb">Admin panel</span></a>'+
     tile("chart","Analytics",'data-go="analytics" data-adm hidden',G.gr)+
-    tile("live","Go live",'data-go="golive" data-adm hidden',G.rd)+
     tile("toolbox","Admin tools",'data-go="admintools" data-adm hidden',G.pu);
   s.innerHTML='<div class="hx-screen"><header class="hx-top"><h1>Menu</h1></header><div class="hx-scroll" data-scroll>'+
     '<button type="button" class="mn-prof" data-go="profile"><span class="mn-av" id="mn-av" aria-hidden="true">G</span><span class="tx"><b id="mn-name">Guest</b><small id="mn-bio">View your profile</small></span><span class="ch" aria-hidden="true">&rsaquo;</span></button>'+
