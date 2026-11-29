@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 63</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 64</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -90,7 +90,7 @@ stBy={};var order=[];STR.forEach(function(x){if(window.FLC_BLOCKED&&window.FLC_B
 var h='<button type="button" class="st-b" data-st-add><span class="st-c st-add">+</span><small>Your story</small></button>';
 order.forEach(function(id){var n=stBy[id][0].author_name||"Member";h+='<button type="button" class="st-b" data-st-view="'+esc(id)+'" aria-label="View story by '+esc(n)+'"><span class="st-c st-ring">'+esc(n.charAt(0).toUpperCase())+'</span><small>'+esc(n.split(" ")[0])+'</small></button>'});
 row.innerHTML=h}
-function loadStories(){var db=window.FL_DBC;if(!db||!window.FL_USER||Date.now()<stAt)return;
+function loadStories(){if(!document.getElementById("st-row"))return;var db=window.FL_DBC;if(!db||!window.FL_USER||Date.now()<stAt)return;
 stAt=Date.now()+20000;var since=new Date(Date.now()-864e5).toISOString();
 db.from("stories").select("*").gte("created_at",since).order("created_at",{ascending:false}).limit(60).then(function(r){
 if(r.error){stAt=Date.now()+240000;return}STR=r.data||[];renderStories()},function(){stAt=Date.now()+240000})}
@@ -482,6 +482,12 @@ new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq
 function tick(){var c1=document.getElementById("channel");
 if(c1&&!c1.hidden){loadChannelPosts();if(Date.now()-lvAt>20000){lvAt=Date.now();loadLives(function(){renderLive();renderTop()})}}
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}
+
+function placeBd(){var bd=document.getElementById("bd-box"),f=document.getElementById("hx-feed"),cm=document.querySelector("#home .hx-cmp");if(!bd||!cm)return;
+var h=f&&f.previousElementSibling&&f.previousElementSibling.classList.contains("hx-sec")?f.previousElementSibling:f;
+if(h&&h.parentNode===cm.parentNode){if(h.previousElementSibling!==bd)h.before(bd)}else if(cm.nextElementSibling!==bd)cm.after(bd)}
+function bdEmpty(){var bd=document.getElementById("bd-box");if(!bd||bd.innerHTML.trim())return;
+bd.innerHTML='<section class="bd-card bd-empty" aria-label="Birthdays"><h2>Birthdays</h2><p>No birthdays this week.</p><button type="button" class="bd-add" data-go="birthday">Add your birthday</button></section>'}
 function queue(){if(!busy){busy=1;requestAnimationFrame(sync)}}
 new MutationObserver(queue).observe(document.getElementById("app")||document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 document.addEventListener("click",function(e){if(e.target.closest("nav.hx-nav"))setTimeout(sync,60)});
@@ -490,6 +496,6 @@ if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+function av(){if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();placeBd();bdEmpty();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
 setInterval(av,3000);av();place();sync();
 })();

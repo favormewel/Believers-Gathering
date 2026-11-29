@@ -457,3 +457,24 @@ html:not([data-theme="light"]) .ins-rt small{color:#B9B3E6}
 .ins-fr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(120,110,190,.18);font-size:14px}
 .ins-fr:first-of-type{border-top:0}
 .ins-fr span{flex:1}.ins-fr b{font:800 16px Inter,sans-serif}
+
+/* ===== v11x: Birthdays this week on Home ===== */
+#bd-box{margin-bottom:14px}
+#bd-box .bd-card{background:#fff!important;color:#1b1340!important;border:1px solid #e4e2f0!important;border-radius:18px!important;padding:14px!important;margin:0!important;box-shadow:0 2px 10px rgba(40,20,120,.08)!important}
+html:not([data-theme="light"]) #bd-box .bd-card{background:linear-gradient(145deg,#241660,#1A1048)!important;color:#F1EEFF!important;border-color:rgba(255,255,255,.12)!important}
+#bd-box .bd-card h2{font-size:0!important;margin:0 0 6px!important;line-height:1}
+#bd-box .bd-card h2::before{content:"Birthdays this week";font:800 17px Inter,sans-serif}
+#bd-box .bd-card.bd-empty h2::before{content:"Birthdays this week"}
+#bd-box .bd-list{list-style:none;margin:0;padding:0}
+#bd-box .bd-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(120,110,190,.18)}
+#bd-box .bd-list li:first-child{border-top:0}
+#bd-box .bd-list .tx{flex:1;min-width:0}
+#bd-box .bd-list b{display:block;font-size:15px}
+#bd-box .bd-list small{color:#6b6890;font-weight:600;font-size:12.5px}
+html:not([data-theme="light"]) #bd-box .bd-list small{color:#B9B3E6}
+#bd-box .bd-wish,#bd-box .bd-add{min-height:42px;padding:0 18px;border:0;border-radius:21px;background:#5B2BE0;color:#fff;font:700 13.5px Inter,sans-serif;cursor:pointer}
+#bd-box .bd-empty p{margin:0 0 10px;color:#6b6890;font:500 14px/1.45 Inter,sans-serif}
+html:not([data-theme="light"]) #bd-box .bd-empty p{color:#B9B3E6}
+#bd-box .bd-me{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;padding:14px;border-radius:18px;color:#241500;background:linear-gradient(135deg,#ffc21a,#ff9a3c)}
+#bd-box .bd-me b{font:800 17px Inter,sans-serif}
+#bd-box .bd-me span{font:600 13.5px Inter,sans-serif}
