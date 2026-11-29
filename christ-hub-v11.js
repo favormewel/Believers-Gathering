@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details><p class="pr-note">Still stuck? Ask your group leader or message the CHEN NETWORK team.</p></div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 61</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><small>Version 62</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -157,7 +157,7 @@ var f=CFOL[c.id],n=CCNT[c.id];
 t.innerHTML='<div class="ch-infoc"><p>'+esc(c.description||"Updates from our leaders.")+'</p><div class="ch-row"><small>'+(n?n+(n===1?" follower":" followers"):"")+'</small><button type="button" class="ch-fol'+(f?" on":"")+'" data-chf="'+esc(c.id)+'" aria-pressed="'+(f?"true":"false")+'">'+(f?"Following":"Follow")+'</button></div>'+(window.FL_IS_ADMIN?'<div class="ch-adm">'+(!CLIVE[c.id]?'<button type="button" class="live-go" id="ch-golive">Go live</button>':"")+'<button type="button" class="vd-up" id="ch-upvid">Upload video</button></div>':"")+'</div>';
 var cp=document.getElementById("ch-comp");
 if(cp&&compFor!==CUR){compFor=CUR;cp.innerHTML=canPost(c)?'<div class="ch-compc"><textarea id="ch-t" maxlength="1000" placeholder="Share an update with followers" aria-label="Channel post"></textarea><div id="ch-pv"></div><p id="ch-e" role="alert"></p><div class="ch-cr"><button type="button" class="ch-ph" id="ch-addph">Add photo</button><input type="file" id="ch-pf" accept="image/*" hidden><button type="button" class="pr-new" id="ch-post">Post to channel</button></div></div>':""}}
-function openChannel(id){CUR=id;cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadLives(function(){renderLive();renderTop()});loadVideos()}
+function openChannel(id){CUR=id;track("channel_open",id);cpAt=0;compFor=null;renderLive();renderTop();var vb=document.getElementById("ch-vids");if(vb)vb.innerHTML="";var b=document.getElementById("ch-posts");if(b)b.innerHTML="";if(window.show)window.show("channel");loadChannelPosts(true);loadLives(function(){renderLive();renderTop()});loadVideos()}
 var HASIMG=true;
 function loadChannelPosts(force){var box=document.getElementById("ch-posts"),db=window.FL_DBC;if(!box||!CUR||!db)return;
 if(!force&&Date.now()-cpAt<20000)return;cpAt=Date.now();var id=CUR;
@@ -237,7 +237,7 @@ if(!db||!me||!CUR){er.textContent="Sign in first.";return}
 var row={channel_id:CUR,title:t,started_by:me.id,mode:mode};if(mode==="link")row.url=u;
 b.disabled=true;db.from("channel_lives").insert(row).select("id").single().then(function(r){
 if(r.error||!r.data){b.disabled=false;er.textContent="Could not start. Only admins can go live, and the live SQL must be run.";return}
-o.remove();if(mode==="app")startBroadcast(r.data.id);else loadLives(function(){renderLive();renderTop()})},function(){b.disabled=false;er.textContent="Could not start. Try again."})})}
+o.remove();track("live_start",CUR);if(mode==="app")startBroadcast(r.data.id);else loadLives(function(){renderLive();renderTop()})},function(){b.disabled=false;er.textContent="Could not start. Try again."})})}
 document.addEventListener("click",function(e){if(e.target.closest("#ch-golive")){openGoLive();return}
 var d=e.target.closest("[data-liveend]");if(d&&window.FL_DBC){d.disabled=true;window.FL_DBC.from("channel_lives").update({ended_at:new Date().toISOString()}).eq("id",d.getAttribute("data-liveend")).then(function(){loadLives(function(){renderLive();renderTop()})},function(){d.disabled=false})}});
 
@@ -308,7 +308,7 @@ o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)re
 if(b.id==="lv-end"){endLiveRow(liveId);closeLv();loadLives(function(){renderLive();renderTop()});return}
 if(b.id==="lv-mic"&&LKR){micOn=!micOn;LKR.localParticipant.setMicrophoneEnabled(micOn);b.textContent=micOn?"Mute":"Unmute";return}
 if(b.id==="lv-flip"&&LKR){facing=facing==="user"?"environment":"user";var p=LKR.localParticipant.getTrackPublication(window.LivekitClient.Track.Source.Camera);if(p&&p.videoTrack)p.videoTrack.restartTrack({facingMode:facing}).catch(function(){})}})}
-function watchLive(){var o=lvOverlay("view"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v");
+function watchLive(){track("live_watch",CUR);var o=lvOverlay("view"),st=o.querySelector("#lv-s"),v=o.querySelector("#lv-v");
 function fail(m){st.hidden=false;st.textContent=m}
 loadLk(function(){getToken(false,function(d){var L=window.LivekitClient,room=new L.Room({adaptiveStream:true});LKR=room;
 room.on(L.RoomEvent.TrackSubscribed,function(t){if(t.kind==="video"){t.attach(v);st.hidden=true}else if(t.kind==="audio"){var a=t.attach();a.style.display="none";o.appendChild(a)}});
@@ -370,7 +370,7 @@ function planPct(S,p){var st=(S.p&&S.p[p.id])||{};return Math.round(((st.done||[
 function clickData(attr,val){var x=document.createElement("button");x.hidden=true;x.setAttribute(attr,val);document.body.appendChild(x);x.click();x.remove()}
 function openPassage(p,day){var d=planDays(p)[day-1],r=d&&window.FLB&&window.FLB.parseRef(d.ref);
 if(!r||r.b<0||!r.ch){alert("Could not open this reading. Open the Bible tab and find "+(d?d.ref:p.book)+".");return}
-clickData("data-book",r.b);clickData("data-ch",r.ch)}
+track("study_read",p.id);clickData("data-book",r.b);clickData("data-ch",r.ch)}
 function renderStudy(){var box=document.getElementById("study-box");if(!box)return;
 var S=stGet(),a=planById(S.active),h="";
 if(a){var ds=planDays(a),n=ds.length,st=(S.p&&S.p[a.id])||{done:[]},done=st.done||[],next=1;while(next<=n&&done.indexOf(next)>-1)next++;
@@ -397,10 +397,76 @@ if((x=e.target.closest("[data-sd-pick]"))){var S=stGet(),id=x.getAttribute("data
 if((x=e.target.closest("[data-sd-sel]"))){selDay=+x.getAttribute("data-sd-sel");renderStudy();var sc=document.querySelector("#study [data-scroll]");if(sc)sc.scrollTop=0;return}
 if((x=e.target.closest("[data-sd-read]"))){var S2=stGet(),p=planById(S2.active);if(p)openPassage(p,+x.getAttribute("data-sd-read"));return}
 if((x=e.target.closest("[data-sd-done]"))){var S3=stGet(),pl=planById(S3.active);if(!pl)return;var day=+x.getAttribute("data-sd-done");S3.p=S3.p||{};var q=S3.p[pl.id]||(S3.p[pl.id]={done:[],start:dstr(new Date())});
-var at=q.done.indexOf(day);if(at>-1){q.done.splice(at,1)}else{q.done.push(day);S3.log=S3.log||[];var t=dstr(new Date());if(S3.log.indexOf(t)<0)S3.log.push(t);S3.log=S3.log.slice(-400);selDay=0}
+var at=q.done.indexOf(day);if(at>-1){q.done.splice(at,1)}else{q.done.push(day);track("study_done",pl.id);S3.log=S3.log||[];var t=dstr(new Date());if(S3.log.indexOf(t)<0)S3.log.push(t);S3.log=S3.log.slice(-400);selDay=0}
 stSet(S3);renderStudy();return}
 if(e.target.closest("[data-sd-reset]")){var S4=stGet(),p4=planById(S4.active);if(p4&&confirm("Restart this plan from Day 1?")){S4.p[p4.id]={done:[],start:dstr(new Date())};stSet(S4);selDay=0;renderStudy()}}});
+
+/* ---- Usage tracking (counts only: who opened what feature, never message text) ---- */
+var TRK={},TOFF=false,OPENED=false,lastHide=0;
+function track(kind,ref){var db=window.FL_DBC,u=window.FL_USER;if(TOFF||!db||!u)return;
+var k=kind+"|"+(ref||""),now=Date.now();if(TRK[k]&&now-TRK[k]<30000)return;TRK[k]=now;
+db.from("app_events").insert({user_id:u.id,kind:kind,ref:ref?String(ref).slice(0,64):null}).then(function(r){if(r&&r.error)TOFF=true},function(){})}
+document.addEventListener("visibilitychange",function(){if(document.hidden){lastHide=Date.now();return}if(lastHide&&Date.now()-lastHide>1800000)track("open")});
+document.addEventListener("play",function(e){var v=e.target;if(v&&v.tagName==="VIDEO"&&v.closest&&v.closest("#ch-vids"))track("video_play",CUR)},true);
+/* ---- Admin insights panel, placed on top of the Analytics screen ---- */
+var INS=null,insAt=0;
+function fmtD(s){try{return new Date(s+"T00:00:00").toLocaleDateString([],{day:"numeric",month:"short"})}catch(e){return s}}
+function chg(c,p){c=+c||0;p=+p||0;if(!p)return c?"new":"no change";var x=Math.round((c-p)/p*100);return x===0?"same as before":(x>0?"up ":"down ")+Math.abs(x)+"%"}
+function dlt(c,p){c=+c||0;p=+p||0;if(!p)return '<em>'+(c?"new":"no change")+'</em>';var x=Math.round((c-p)/p*100);return '<em class="'+(x>0?"up":x<0?"dn":"")+'">'+(x>0?"\u25b2 ":x<0?"\u25bc ":"")+Math.abs(x)+'%</em>'}
+function mkIns(){var sc=document.querySelector("#analytics [data-scroll]");if(!sc||document.getElementById("an-ins"))return;
+var d=document.createElement("div");d.id="an-ins";sc.insertBefore(d,sc.firstChild)}
+function loadIns(force){var db=window.FL_DBC,box=document.getElementById("an-ins");if(!box)return;
+if(!window.FL_IS_ADMIN){box.innerHTML="";return}if(!db)return;
+if(!force&&Date.now()-insAt<30000)return;insAt=Date.now();
+if(!INS)box.innerHTML='<p class="pr-note">Loading insights...</p>';
+db.rpc("admin_insights",{p_weeks:8}).then(function(r){
+if(r.error){insAt=0;box.innerHTML='<p class="pr-note">'+(/admins only/i.test(r.error.message||"")?"Insights are for admins only.":"Insights are not set up yet. Run the insights SQL in Supabase first.")+'</p>';return}
+INS=r.data;renderIns()},function(){insAt=0;box.innerHTML='<p class="pr-note">Could not load insights. Try again.</p>'})}
+function summaryText(){var I=INS||{},W=I.weeks||[],cw=W[W.length-1]||{},pw=W[W.length-2]||{},wk=I.wk||{cur:{},prev:{}},c=wk.cur||{},p=wk.prev||{},o=I.opens||{};
+var g=(I.top_groups||[])[0],ch=(I.top_channels||[])[0];
+var back=pw.active?Math.round(100*(cw.returning||0)/pw.active):0;
+return ["CHEN NETWORK weekly summary",
+"Active members this week: "+(cw.active||0)+" ("+chg(cw.active,pw.active)+" vs last week)",
+"Came back from last week: "+(cw.returning||0)+" ("+back+"%)",
+"New members this week: "+(cw.newcomers||0),
+"App opens this week: "+(c.opens||0)+" ("+chg(c.opens,p.opens)+")",
+"Group messages this week: "+(c.messages||0)+" ("+chg(c.messages,p.messages)+")",
+"Channel visits this week: "+(c.channel_opens||0),
+"Live views this week: "+(c.live_watch||0),
+"Bible study days completed this week: "+(c.study_done||0),
+"App opens in total: "+(o.total||0),
+g?"Most active group (30 days): "+g.name+" ("+g.n+" messages)":"",
+ch?"Most visited channel (30 days): "+ch.name+" ("+ch.opens+" visits)":""].filter(Boolean).join("\n")}
+function barsHTML(list,label,key,cls){var mx=1;list.forEach(function(x){if(x[key]>mx)mx=x[key]});
+return '<div class="ins-bars '+(cls||"")+'" role="img" aria-label="'+esc(label)+'">'+list.map(function(x){return '<div class="ins-b"><i style="height:'+Math.max(3,Math.round(100*x[key]/mx))+'%"></i><span>'+esc(x.lab)+'</span></div>'}).join("")+'</div>'}
+function listHTML(rows,key,sub){var mx=1;rows.forEach(function(x){if(x[key]>mx)mx=x[key]});
+if(!rows.length)return '<p class="pr-note" style="padding:8px">Nothing to show yet.</p>';
+return rows.map(function(x){return '<div class="ins-row"><div class="ins-rt"><b>'+esc(x.name)+'</b><small>'+sub(x)+'</small></div><div class="ins-rb"><i style="width:'+Math.max(4,Math.round(100*x[key]/mx))+'%"></i></div></div>'}).join("")}
+function renderIns(){var box=document.getElementById("an-ins");if(!box||!INS)return;
+var W=INS.weeks||[],cw=W[W.length-1]||{},pw=W[W.length-2]||{},wk=INS.wk||{cur:{},prev:{}},c=wk.cur||{},p=wk.prev||{},o=INS.opens||{},F=INS.features||{};
+var back=pw.active?Math.round(100*(cw.returning||0)/pw.active):0,h="";
+h+='<div class="ins-card ins-hero"><small>This week</small><h2>'+(cw.active||0)+' active members</h2><p>'+dlt(cw.active,pw.active)+' vs last week. '+(cw.returning||0)+' came back ('+back+'% of last week), '+(cw.newcomers||0)+' are new.</p><div class="ins-kp"><div><b>'+(c.opens||0)+'</b><span>app opens '+dlt(c.opens,p.opens)+'</span></div><div><b>'+(c.messages||0)+'</b><span>group messages '+dlt(c.messages,p.messages)+'</span></div><div><b>'+(c.channel_opens||0)+'</b><span>channel visits '+dlt(c.channel_opens,p.channel_opens)+'</span></div><div><b>'+(c.study_done||0)+'</b><span>study days done '+dlt(c.study_done,p.study_done)+'</span></div></div><button type="button" class="ins-share" data-ins-share>Share weekly summary</button></div>';
+h+='<div class="ins-card"><h3>Total app views</h3><div class="ins-big">'+(o.total||0)+'</div><p class="ins-sub">times the app was opened'+(o.since?", counted since "+fmtD(String(o.since).slice(0,10)):"")+'. '+(o.uniq||0)+' different members.</p><p class="ins-sub">Last 7 days: <b>'+(o.last7||0)+'</b> '+dlt(o.last7,o.prev7)+' vs the 7 days before.</p>';
+var bd=(o.by_day||[]).map(function(x){return {lab:String(+x.day.slice(8,10)),n:x.n}});
+h+=barsHTML(bd,"App opens per day over the last 14 days: "+bd.map(function(x){return x.lab+": "+x.n}).join(", "),"n")+'<p class="ins-sub">App opens per day, last 14 days.</p></div>';
+var mx=1;W.forEach(function(x){if(x.active>mx)mx=x.active});
+h+='<div class="ins-card"><h3>Members coming back each week</h3><div class="ins-bars ins-stack" role="img" aria-label="Weekly active members: '+esc(W.map(function(x){return fmtD(x.start)+": "+x.active+" active, "+x.returning+" returning, "+x.newcomers+" new"}).join("; "))+'">'+W.map(function(x){
+var r=Math.round(100*x.returning/mx),n=Math.round(100*x.newcomers/mx),t=Math.round(100*x.active/mx),oth=Math.max(0,t-r-n);
+return '<div class="ins-b"><div class="ins-st" style="height:'+Math.max(3,t)+'%"><i class="o" style="flex:'+oth+'"></i><i class="n" style="flex:'+n+'"></i><i class="r" style="flex:'+r+'"></i></div><span>'+esc(fmtD(x.start))+'</span></div>'}).join("")+'</div><div class="ins-leg"><span><i class="r"></i>Came back</span><span><i class="n"></i>New</span><span><i class="o"></i>Returned after a break</span></div><p class="ins-sub">'+back+'% of last week\u2019s members came back this week.</p></div>';
+h+='<div class="ins-card"><h3>Most active groups</h3><p class="ins-sub">Messages in the last 30 days.</p>'+listHTML(INS.top_groups||[],"n",function(x){return x.n+" messages"})+'</div>';
+h+='<div class="ins-card"><h3>Most visited channels</h3><p class="ins-sub">Last 30 days.</p>'+listHTML(INS.top_channels||[],"opens",function(x){return x.opens+" visits, "+x.posts+" posts"})+'</div>';
+var names=[["channel_open","Channel visits"],["live_start","Lives started"],["live_watch","Live views"],["video_play","Video plays"],["study_read","Bible study readings"],["study_done","Study days completed"]];
+h+='<div class="ins-card"><h3>New features, last 30 days</h3>'+names.map(function(k){var f=F[k[0]]||{cur:0,prev:0};return '<div class="ins-fr"><span>'+k[1]+'</span><b>'+(f.cur||0)+'</b>'+dlt(f.cur,f.prev)+'</div>'}).join("")+'<p class="ins-sub">Compared with the 30 days before. Counting starts when you run the insights SQL and update the app.</p></div>';
+h+='<h3 class="ch-h">Detailed numbers</h3>';
+box.innerHTML=h}
+document.addEventListener("click",function(e){
+if(e.target.closest("#an-refresh")){loadIns(true);return}
+var s=e.target.closest("[data-ins-share]");if(!s)return;var t=summaryText();
+if(navigator.share){navigator.share({text:t}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){s.textContent="Copied. Paste it in WhatsApp";setTimeout(function(){s.textContent="Share weekly summary"},3000)},function(){alert(t)})}
+else alert(t)});
 function sync(){busy=0;
+var an=document.getElementById("analytics");if(an&&!an.hidden){mkIns();loadIns()}
 var sdv=document.getElementById("study"),sdvis=!!(sdv&&!sdv.hidden);if(sdvis&&!studyVis)renderStudy();studyVis=sdvis;
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels();
 var c1=document.getElementById("channel");if(c1&&!c1.hidden)loadChannelPosts();
@@ -424,6 +490,6 @@ if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+function av(){if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){social();mkPrayers();mkMore();mkChannels();mkScr("study","Bible Study",'<div id="study-box"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
 setInterval(av,3000);av();place();sync();
 })();
