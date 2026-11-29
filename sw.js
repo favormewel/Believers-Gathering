@@ -1,4 +1,4 @@
-var V="fl-v64";
+var V="fl-app";
 self.addEventListener("install",function(e){self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
@@ -7,7 +7,12 @@ self.addEventListener("fetch",function(e){
   var cdn=/(^|\.)(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname);
   if(!same&&!cdn)return;
   var page=r.mode==="navigate"||(same&&/\/(index\.html)?$/.test(u.pathname))||(same&&/\/config\.js$/.test(u.pathname));
-  e.respondWith(page?netFirst(r,3500):swr(e))});
+  e.respondWith(page?pageSwr(e):swr(e))});
+function pageSwr(e){var r=e.request;
+  return caches.open(V).then(function(c){return c.match(r,{ignoreSearch:true}).then(function(m){
+    var net=fetch(r).then(function(res){if(res&&res.ok)c.put(r,res.clone());return res}).catch(function(){return null});
+    if(m){e.waitUntil(net);return m}
+    return net.then(function(res){return res||c.match("index.html").then(function(x){return x||c.match("./")}).then(function(x){return x||Response.error()})})})})}
 function swr(e){var r=e.request;
   return caches.open(V).then(function(c){return c.match(r).then(function(m){
     var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque"))c.put(r,res.clone());return res}).catch(function(){return null});
