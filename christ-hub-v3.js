@@ -43,7 +43,7 @@ function snapKey(n){var u=me();return u?"fl-snap-"+n+"-"+u.id:""}
 function snapGet(n){try{var k=snapKey(n);return k?(localStorage.getItem(k)||""):""}catch(e){return ""}}
 function snapSet(n,h){try{var k=snapKey(n);if(!k)return;if(h.length<60000)localStorage.setItem(k,h);else localStorage.removeItem(k)}catch(e){}}
 function skel(n){var s="";for(var i=0;i<(n||3);i++)s+='<div class="hx-skel"><i class="a"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>';return '<div role="status" aria-label="Loading updates">'+s+'</div>'}
-var PH=[],VID=null,MAXV=50*1048576;
+var PH=[],VID=null,MAXV=20*1048576;
 function renderVID(){
   var b=$("np-video");if(!b)return;
   b.innerHTML=VID?'<div class="vprev"><video src="'+VID.url+'" muted playsinline preload="metadata" aria-label="Selected video"></video><button type="button" data-vrm aria-label="Remove video">&times;</button><small>'+esc(VID.file.name||"video")+' &middot; '+(VID.file.size/1048576).toFixed(1)+' MB</small></div>':"";
@@ -117,7 +117,7 @@ function build(){
    '<label class="hx-f"><span>What is on your heart?</span><textarea id="np-text" rows="7" placeholder="Share a testimony, a verse, or encouragement..."></textarea></label>'+
    '<div class="hx-count"><span id="np-n">0</span> characters</div>'+
    '<div class="hx-f"><span>Photos (optional, up to 4)</span><div id="np-photos" class="hx-photos"></div><button type="button" class="hx-addph" id="np-add">Add photos</button><input type="file" id="np-file" accept="image/*" multiple hidden></div>'+
-   '<div class="hx-f"><span>Video (optional, up to 50 MB)</span><div id="np-video"></div><button type="button" class="hx-addph" id="np-addv">Add a video</button><input type="file" id="np-vfile" accept="video/*" hidden></div>'+
+   '<div class="hx-f"><span>Video (optional, up to 20 MB)</span><div id="np-video"></div><button type="button" class="hx-addph" id="np-addv">Add a video</button><input type="file" id="np-vfile" accept="video/*" hidden></div>'+
    '<div id="np-msg" class="hx-msg" role="alert"></div><button class="hx-cta" id="np-btn" type="button">Post</button>');
   sec("myposts","My Posts","menu",'<div id="hx-myposts"></div>');
   /* events tab content */
@@ -194,7 +194,6 @@ function takeBundle(d,uid){
   (d.following||[]).forEach(function(i){AV[i]=av[i]||""});
   Object.keys(av).forEach(function(k){AV[k]=av[k]||""});
   if(window.CHEN_SETVER)window.CHEN_SETVER(d.verified||[])}
-window.CHEN_POSTS_HTML=function(d){var u=me();if(!u)return "";takeBundle(d,u.id);return (d.posts||[]).filter(function(p){return !blocked(p.user_id)}).map(function(p){return postHTML(p,u.id)}).join("")};
 function getBundle(mode,limit,cb){
   if(BUNDLE_OFF||!db()||!me())return cb(null);
   db().rpc("feed_bundle",{p_mode:mode,p_limit:limit}).then(function(r){
@@ -299,13 +298,10 @@ function actHTML(a){
   return '<article class="hx-act"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true">'+(AICON[a.type]||AICON.event)+'</svg></span><p><b>'+esc(a.actor_name||"Member")+'</b> '+esc(a.text)+'</p><small>'+esc(ago(a.created_at))+'</small></article>'}
 var S={like:{},mine:{},cm:{},off:false};
 var SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>';
-var BOOKMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z"/></svg>';
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
 var BUBBLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 function actions(p){
-  var isv=!!(window.CHEN_SAVED&&window.CHEN_SAVED(p.id));
-  var sv='<button type="button" class="svb'+(isv?" on":"")+'" data-save="'+esc(p.id)+'" aria-pressed="'+(isv?"true":"false")+'" aria-label="Save post">'+BOOKMARK+'</button>';
-  var sh=sv+'<button type="button" class="shb" data-share="'+esc(p.id)+'" aria-label="Share post">'+SHARE+'</button>';
+  var sh='<button type="button" class="shb" data-share="'+esc(p.id)+'" aria-label="Share post">'+SHARE+'</button>';
   if(S.off)return '<div class="pf">'+sh+'</div>';
   var on=S.mine[p.id],l=S.like[p.id]||0,c=S.cm[p.id]||0;
   return '<div class="pf"><button type="button" class="lk'+(on?" on":"")+'" data-like="'+esc(p.id)+'" aria-pressed="'+(on?"true":"false")+'" aria-label="Like">'+HEART+'<span>'+l+'</span>'+(p.kind==="prayer"?'<em>Praying</em>':"")+'</button><button type="button" class="cmb" data-cm="'+esc(p.id)+'" data-owner="'+esc(p.user_id)+'" aria-label="Comments">'+BUBBLE+'<span>'+c+'</span></button>'+sh+'</div><div class="cmbox" id="cm-'+esc(p.id)+'" hidden></div>'}
@@ -413,7 +409,7 @@ function createPost(){
     db().from("posts").insert(row).then(function(r){
       if(r.error&&row.kind){delete row.kind;return db().from("posts").insert(row).then(fin)}
       fin(r)})}
-  if(VID)return uploadVid(function(err,vurl,purl){if(err)return fail("Video upload failed. Check the video SQL ran in Supabase and the file is under 50 MB, then try again.");save([],vurl,purl)});
+  if(VID)return uploadVid(function(err,vurl,purl){if(err)return fail("Video upload failed. Check the video SQL ran in Supabase and the file is under 20 MB, then try again.");save([],vurl,purl)});
   if(!PH.length)return save([]);
   uploadPhotos(function(err,urls){if(err)return fail("Photo upload failed. Run the photo SQL in Supabase, then try again.");save(urls)})
 }
@@ -488,7 +484,7 @@ document.addEventListener("change",function(e){
     fs.forEach(function(f){shrink(f,1600,false,function(bl){if(bl)PH.push({blob:bl,url:URL.createObjectURL(bl)});else toast("One photo could not be read.");if(--pend===0)renderPH()})})}
   if(T.id==="np-vfile"){var vf=T.files&&T.files[0];T.value="";if(!vf)return;
     if(String(vf.type).indexOf("video/")!==0){toast("Please choose a video file.");return}
-    if(vf.size>MAXV){toast("That video is "+(vf.size/1048576).toFixed(0)+" MB. The limit is 50 MB. Trim it and try again.");return}
+    if(vf.size>MAXV){toast("That video is "+(vf.size/1048576).toFixed(0)+" MB. The limit is 20 MB. Trim it and try again.");return}
     VID={file:vf,url:URL.createObjectURL(vf),poster:null};renderVID();renderPH();makePoster(vf,function(b){if(VID&&VID.file===vf)VID.poster=b})}
   if(T.id==="av-file"){var f=T.files&&T.files[0];T.value="";if(f)setAvatar(f)}});
 document.addEventListener("input",function(e){if(e.target.id==="np-text")$("np-n").textContent=e.target.value.length});

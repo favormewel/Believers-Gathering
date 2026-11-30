@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details>'+supportHTML()+'</div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 67</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 68</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -219,7 +219,7 @@ var pth=d.getAttribute("data-path");window.FL_DBC.from("channel_posts").delete()
 
 function safeUrl(u){try{var x=new URL(u);return(x.protocol==="https:"||x.protocol==="http:")?x.href:""}catch(e){return""}}
 /* ---- Channel videos: admins upload recorded videos, members watch in the app ---- */
-var VMAX=52428800;
+var VMAX=20971520;
 function loadVideos(){var box=document.getElementById("ch-vids"),db=window.FL_DBC;if(!box||!CUR||!db)return;var id=CUR;
 db.from("channel_videos").select("id,title,video_url,storage_path,created_at").eq("channel_id",id).order("created_at",{ascending:false}).limit(10).then(function(r){if(id!==CUR)return;
 if(r.error){box.innerHTML="";return}var rows=(r.data||[]).filter(function(v){return safeUrl(v.video_url)});
@@ -227,14 +227,14 @@ box.innerHTML=rows.length?'<h3 class="ch-h">Videos</h3>'+rows.map(function(v){
 var del=window.FL_IS_ADMIN?'<button type="button" class="bm" data-vdel="'+esc(v.id)+'" data-path="'+esc(v.storage_path||"")+'" aria-label="Delete video">'+TRASH+'</button>':"";
 return '<div class="vd-card"><video controls playsinline preload="none" src="'+esc(safeUrl(v.video_url))+'"></video><div class="vd-hd"><div style="flex:1;min-width:0"><b>'+esc(v.title)+'</b><small>'+ago(v.created_at)+'</small></div>'+del+'</div></div>'}).join(""):""},function(){})}
 function openUpload(){closeSt();var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Upload video");
-o.innerHTML='<div class="md-card"><h2>Upload video</h2><p class="md-sub">MP4, MOV or WebM, up to 50 MB. Keep this screen open until it finishes.</p><label>Title<input id="uv-t" maxlength="120" autocomplete="off"></label><label>Video file<input id="uv-f" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"></label><p id="uv-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Upload</button></div></div>';
+o.innerHTML='<div class="md-card"><h2>Upload video</h2><p class="md-sub">MP4, MOV or WebM, up to 20 MB. Keep this screen open until it finishes.</p><label>Title<input id="uv-t" maxlength="120" autocomplete="off"></label><label>Video file<input id="uv-f" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"></label><p id="uv-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Upload</button></div></div>';
 document.body.appendChild(o);o.querySelector("#uv-t").focus();
 o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.classList.contains("md-x")&&!b.disabled){o.remove();return}
 if(!b.classList.contains("md-go"))return;
 var t=o.querySelector("#uv-t").value.trim(),f=o.querySelector("#uv-f").files[0],er=o.querySelector("#uv-e"),db=window.FL_DBC,u=window.FL_USER;
 if(!t){er.textContent="Add a title.";return}if(!f){er.textContent="Choose a video file.";return}
-if(f.type.indexOf("video/")!==0){er.textContent="That file is not a video.";return}if(f.size>VMAX){er.textContent="That video is over 50 MB. Choose a smaller one.";return}
+if(f.type.indexOf("video/")!==0){er.textContent="That file is not a video.";return}if(f.size>VMAX){er.textContent="That video is over 20 MB. Choose a smaller one.";return}
 if(!db||!u||!CUR){er.textContent="Sign in first.";return}
 var ext=((f.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")).slice(0,4)||"mp4",path=u.id+"/ch-"+CUR+"-"+Date.now()+"."+ext;
 o.querySelectorAll("button").forEach(function(x){x.disabled=true});er.style.color="inherit";er.textContent="Uploading... please wait.";
