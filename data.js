@@ -31,7 +31,25 @@ function applyUser(u){window.FL_USER=u;if(window.FL_ONAUTH)window.FL_ONAUTH(u);
  if(a)a.textContent=n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase();
  if(b)b.textContent=md.bio||"Tap Edit profile to add a short bio"}
 window.FL_SAVE=function(){};
-if(db){window.FL_DB=true;loadPrayers();db.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s)applyUser(s.user);window.FL_HAS=!!s;window.FL_KNOWN=true;if(window.FL_AUTHED)window.FL_AUTHED(!!s)}).catch(function(){window.FL_HAS=false;window.FL_KNOWN=true;if(window.FL_AUTHED)window.FL_AUTHED(false)})}
+if(db){window.FL_DB=true;loadPrayers();
+ /* Stay signed in: on a weak connection the token refresh can fail even though the person is still signed in.
+    We keep them signed in, retry quietly, and only show the login screen when the sign-in is really invalid. */
+ var storedUser=function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k));if(v&&v.user&&v.refresh_token)return v.user}}}catch(e){}return null};
+ var retryable=function(e){return !!e&&(e.name==="AuthRetryableFetchError"||!e.status||e.status>=500)};
+ var settle=function(s){if(s)applyUser(s.user);window.FL_HAS=!!s;window.FL_KNOWN=true;if(window.FL_AUTHED)window.FL_AUTHED(!!s)};
+ var tries=0,pt=null,waiting=false;
+ var reloadSoon=function(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){setTimeout(reloadSoon,15000);return}location.reload()};
+ var later=function(){var u=storedUser();if(!u)return false;
+  if(tries===0){applyUser(u);window.FL_HAS=true;window.FL_KNOWN=true;if(window.FL_AUTHED)window.FL_AUTHED(true)}
+  tries++;waiting=true;clearTimeout(pt);pt=setTimeout(check,Math.min(30000,2000*tries));return true};
+ var check=function(){waiting=false;db.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+   if(s){var had=tries>0;tries=0;if(had){window.FL_USER=s.user;reloadSoon()}else settle(s);return}
+   if(retryable(r.error)&&later())return;
+   settle(null)
+  }).catch(function(){if(!later())settle(null)})};
+ window.addEventListener("online",function(){if(waiting){clearTimeout(pt);check()}});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&waiting){clearTimeout(pt);check()}});
+ check()}
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-pray-id]");if(b&&db&&!b.dataset.sent){b.dataset.sent=1;db.rpc("pray_for",{request_id:b.dataset.prayId})}
  if(e.target.closest("#pr-post")&&db){var t=(document.getElementById("pr-text").value||"").trim();if(t.length<5)return;db.from("prayer_requests").insert({body:t.slice(0,500),author:userName||"Anonymous"}).then(function(r){alert(r.error?"Sorry, we could not send your request. Please try again.":"Thank you. Your request will appear after review.")})}});
