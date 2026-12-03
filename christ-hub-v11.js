@@ -1,6 +1,6 @@
 /* v11: showcase-style 6-tab bar (Home, Discover, Create, Bible, Groups, Profile). Routing still uses data-go + window.show. */
 (function(){
-var MAP={home:"home",updates:"home",study:"home",studyplan:"home",channels:"home",channel:"home",admintools:"menu",announcements:"menu",broadcast:"menu",members:"menu",schedule:"menu",analytics:"menu",reports:"menu",chmanage:"menu",
+var MAP={home:"home",updates:"home",study:"home",studyplan:"home",channels:"home",channel:"home",admintools:"menu",announcements:"menu",broadcast:"menu",members:"menu",schedule:"menu",analytics:"menu",reports:"menu",chmanage:"menu",plansadm:"menu",
 messages:"messages",dm:"messages",newdm:"messages",
 newpost:"create",
 bible:"bible",chapters:"bible",reader:"bible",
@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details>'+supportHTML()+'</div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 72</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 73</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -480,13 +480,13 @@ else alert(t)});
 /* ---- Admin dashboard, report review and channel management (admins only) ---- */
 var LEAD={},DASH=null,dAt=0,RPS=[],rAt=0;
 function gid(i){return document.getElementById(i)}
-var IC={ann:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>',sch:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mem:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3.5 3-5 6-5s6 1.5 6 5M15 14c3 0 6 1 6 4"/>',rep:'<path d="M5 21V4h11l-1.5 4L16 12H5"/>',chn:'<path d="M4 5h16v11H9l-5 4z"/>',ana:'<path d="M5 20V10M12 20V4M19 20v-7"/>'};
-function tileH(go,ic,t,s,id){return '<button type="button" class="hx-set" data-go="'+go+'"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[ic]+'</svg></span><span><b>'+t+'</b><small>'+s+'</small></span>'+(id?'<em class="dk-badge" id="'+id+'" hidden></em>':"")+'<span class="ch">&rsaquo;</span></button>'}
+var IC={ann:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>',sch:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mem:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3.5 3-5 6-5s6 1.5 6 5M15 14c3 0 6 1 6 4"/>',rep:'<path d="M5 21V4h11l-1.5 4L16 12H5"/>',chn:'<path d="M4 5h16v11H9l-5 4z"/>',ana:'<path d="M5 20V10M12 20V4M19 20v-7"/>',pin:'<path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',bk:'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'};
+function tileH(go,ic,t,s,id){return '<button type="button" class="hx-set" '+(go.indexOf("act:")===0?'data-act="'+go.slice(4)+'"':'data-go="'+go+'"')+'><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[ic]+'</svg></span><span><b>'+t+'</b><small>'+s+'</small></span>'+(id?'<em class="dk-badge" id="'+id+'" hidden></em>':"")+'<span class="ch">&rsaquo;</span></button>'}
 function mkDash(){var s=gid("admintools");if(!s||s.dataset.dash)return;var sc=s.querySelector("[data-scroll]");if(!sc)return;s.dataset.dash="1";
 var h=s.querySelector("header h1");if(h)h.textContent="Admin dashboard";
 sc.innerHTML='<div class="dash-kp"><div class="dk"><b id="dk-m">-</b><span>Total members</span></div><div class="dk"><b id="dk-n">-</b><span>New this week</span></div><div class="dk"><b id="dk-a">-</b><span>Active this week</span></div><button type="button" class="dk dk-r" data-go="reports"><b id="dk-r">-</b><span>Reports waiting</span></button></div><p class="pr-note" id="dash-note" hidden></p>'
-+'<h3 class="ch-h">Look after the community</h3>'+tileH("reports","rep","Review reports","Reported messages waiting for you","tl-rp")+tileH("members","mem","Manage members","Verify leaders, suspend or restore")+tileH("chmanage","chn","Manage channels","Edit, delete and pick channel leaders")
-+'<h3 class="ch-h">Communicate</h3>'+tileH("broadcast","ann","Send an announcement","Notify everyone, a group or leaders")+tileH("schedule","sch","Schedule a post","Write now, publish later")
++'<h3 class="ch-h">Look after the community</h3>'+tileH("reports","rep","Review reports","Reported messages waiting for you","tl-rp")+tileH("members","mem","Manage members","Verify leaders, suspend or restore")+tileH("chmanage","chn","Manage channels","Edit, delete and pick channel leaders")+tileH("plansadm","bk","Bible Study plans","Add and edit study programs")+tileH("act:export","dl","Download members list","A spreadsheet file (CSV)")
++'<h3 class="ch-h">Communicate</h3>'+tileH("broadcast","ann","Send an announcement","Notify everyone, a group or leaders")+tileH("schedule","sch","Schedule a post","Write now, publish later")+tileH("act:notice","pin","Pinned announcement","Show a notice at the top of Home")
 +'<h3 class="ch-h">Insights</h3>'+tileH("analytics","ana","Analytics","Weekly returns, most active, app views")}
 function loadDash(force){var db=window.FL_DBC;if(!db||!window.FL_IS_ADMIN||!gid("dk-m"))return;if(!force&&Date.now()-dAt<20000)return;dAt=Date.now();
 db.rpc("admin_dashboard").then(function(r){var n=gid("dash-note");
@@ -544,9 +544,88 @@ if((x=e.target.closest("[data-cml]"))){c=chById(x.getAttribute("data-cml"));if(c
 if((x=e.target.closest("[data-cmd]"))){c=chById(x.getAttribute("data-cmd"));if(!c)return;
 if(!confirm("Delete the channel \u201c"+c.name+"\u201d with all its posts, photos and videos? This cannot be undone."))return;
 x.disabled=true;window.FL_DBC.from("channels").delete().eq("id",c.id).then(function(r){if(r.error){x.disabled=false;alert("Could not delete this channel.");return}loadChannels(true)},function(){x.disabled=false})}});
+
+/* ---- Admin tools: Bible Study plan editor, pinned announcement, members list ---- */
+var DBP=[],pAt=0,pnAt=0,NOTICE=null,PADM=[];
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function chapterOf(ref){var m=String(ref).match(/^(.+?)\s+(\d+)(?::.*)?$/);return m?m[1]+" "+m[2]:ref}
+function applyDbPlans(rows){PLANS=PLANS.filter(function(p){return !p.db});
+rows.forEach(function(r){var days=(r.days||[]).filter(function(d){return d&&d.ref});if(!days.length)return;
+PLANS.push({id:r.id,name:r.name,desc:r.description||"",book:r.book||r.name,c:r.color||"purple",db:true,list:days.map(function(d){return {ref:d.ref,open:d.open||chapterOf(d.ref),q:d.q||[]}}),intro:r.intro?'<p>'+esc(r.intro).replace(/\n/g,"<br>")+'</p>':null})});
+var s=gid("study");if(s&&!s.hidden)renderStudy()}
+function loadDbPlans(force){var db=window.FL_DBC;if(!db||!window.FL_USER)return;
+if(!DBP.length&&!pAt){try{var c=JSON.parse(ls("chen-dbplans")||"[]");if(c.length){DBP=c;applyDbPlans(c)}}catch(e){}}
+if(!force&&pAt&&Date.now()-pAt<60000)return;pAt=Date.now();
+db.from("study_plans").select("id,name,description,color,book,intro,days,position").eq("active",true).order("position",{ascending:true}).order("created_at",{ascending:true}).then(function(r){
+if(r.error)return;DBP=r.data||[];lset("chen-dbplans",JSON.stringify(DBP));applyDbPlans(DBP)},function(){pAt=0})}
+/* plan list for admins */
+function loadPlansAdm(){var box=gid("pa-list"),db=window.FL_DBC;if(!box||!db||!window.FL_IS_ADMIN)return;
+db.from("study_plans").select("*").order("created_at",{ascending:false}).then(function(r){
+if(r.error){box.innerHTML='<p class="pr-note">Plans are not set up yet. Run the admin tools SQL in Supabase first.</p>';return}
+PADM=r.data||[];
+box.innerHTML=(PADM.length?PADM.map(function(p){var n=(p.days||[]).length;return '<div class="cm-card"><div class="cm-top"><span class="ch-ic" style="background:'+(STB[p.color]||STB.purple)+'">'+esc((p.name||"P").charAt(0).toUpperCase())+'</span><span class="ch-tx"><b>'+esc(p.name)+'</b><small>'+esc(p.description||"No description")+'</small><em>'+n+' days &middot; '+(p.active?"Showing to members":"Hidden")+'</em></span></div><div class="cm-b"><button type="button" data-pae="'+esc(p.id)+'">Edit</button><button type="button" data-pah="'+esc(p.id)+'">'+(p.active?"Hide":"Show")+'</button><button type="button" class="cm-del" data-pad="'+esc(p.id)+'">Delete</button></div></div>'}).join(""):'<p class="pr-note">No custom plans yet. Tap New study plan to add one.</p>')+'<p class="ins-sub">The built-in plans (Abide, Romans, Colossians, John, Proverbs, Mark) can’t be edited here. Plans you add appear in Bible Study for every member.</p>'},function(){})}
+function parseDays(txt){var out=[];txt.split("\n").forEach(function(line){line=line.trim();if(!line)return;var i=line.indexOf("|"),ref=(i<0?line:line.slice(0,i)).trim(),q=i<0?[]:line.slice(i+1).split(";").map(function(s){return s.trim()}).filter(Boolean);if(ref)out.push({ref:ref,q:q})});return out}
+function daysText(days){return (days||[]).map(function(d){return d.ref+(d.q&&d.q.length?" | "+d.q.join(" ; "):"")}).join("\n")}
+function slugify(n){var s=String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);return (s||"plan")+"-"+Math.random().toString(36).slice(2,6)}
+function openPlanEditor(row){closeSt();var col=(row&&row.color)||"purple",o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Study plan");
+o.innerHTML='<div class="md-card md-big"><h2>'+(row?"Edit study plan":"New study plan")+'</h2><label>Name<input id="pe-n" maxlength="80" autocomplete="off"></label><label>Short description<input id="pe-d" maxlength="200" autocomplete="off"></label><label>About this plan (optional)<textarea id="pe-i" rows="3" maxlength="1500"></textarea></label><div class="st-sw">'+Object.keys(STB).map(function(k){return '<button type="button" data-col="'+k+'" aria-label="'+k+' colour" aria-pressed="'+(k===col)+'" style="background:'+STB[k]+'"></button>'}).join("")+'</div><label>Days, one per line<textarea id="pe-days" rows="9" placeholder="John 15:1-8 | What does this say about God? ; How will you respond?&#10;Psalm 1 | What makes a person blessed?"></textarea></label><p class="md-sub">Write the Bible passage first. After a | add reflection questions, separated by ;. Questions are optional. <span id="pe-c"></span></p><p id="pe-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Save plan</button></div></div>';
+document.body.appendChild(o);
+o.querySelector("#pe-n").value=row?row.name:"";o.querySelector("#pe-d").value=row?(row.description||""):"";o.querySelector("#pe-i").value=row?(row.intro||""):"";o.querySelector("#pe-days").value=row?daysText(row.days):"";
+function count(){var n=parseDays(o.querySelector("#pe-days").value).length;o.querySelector("#pe-c").textContent=n+" day"+(n===1?"":"s")+" so far."}count();
+o.querySelector("#pe-days").addEventListener("input",count);o.querySelector("#pe-n").focus();
+o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.classList.contains("md-x")){o.remove();return}
+if(b.dataset.col){col=b.dataset.col;o.querySelectorAll("[data-col]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});return}
+if(!b.classList.contains("md-go"))return;
+var n=o.querySelector("#pe-n").value.trim(),d=o.querySelector("#pe-d").value.trim(),it=o.querySelector("#pe-i").value.trim(),days=parseDays(o.querySelector("#pe-days").value),er=o.querySelector("#pe-e");
+if(!n){er.textContent="Give the plan a name.";return}if(!days.length){er.textContent="Add at least one day.";return}if(days.length>400){er.textContent="A plan can have up to 400 days.";return}
+var db=window.FL_DBC;if(!db)return;b.disabled=true;
+var fields={name:n,description:d||null,intro:it||null,color:col,book:n,days:days,updated_at:new Date().toISOString()};
+var q=row?db.from("study_plans").update(fields).eq("id",row.id):db.from("study_plans").insert(Object.assign({id:slugify(n)},fields));
+q.then(function(r){if(r.error){b.disabled=false;er.textContent="Could not save. Run the admin tools SQL first, and make sure you are an admin.";return}o.remove();loadPlansAdm();loadDbPlans(true)},function(){b.disabled=false;er.textContent="Could not save. Try again."})})}
+document.addEventListener("click",function(e){var x,db=window.FL_DBC,r;
+if(e.target.closest("#pa-new")){openPlanEditor(null);return}
+if((x=e.target.closest("[data-pae]"))){PADM.forEach(function(p){if(p.id===x.getAttribute("data-pae"))r=p});if(r)openPlanEditor(r);return}
+if((x=e.target.closest("[data-pah]"))&&db){PADM.forEach(function(p){if(p.id===x.getAttribute("data-pah"))r=p});if(!r)return;x.disabled=true;db.from("study_plans").update({active:!r.active}).eq("id",r.id).then(function(){loadPlansAdm();loadDbPlans(true)},function(){x.disabled=false});return}
+if((x=e.target.closest("[data-pad]"))&&db){PADM.forEach(function(p){if(p.id===x.getAttribute("data-pad"))r=p});if(!r)return;
+if(!confirm("Delete the plan “"+r.name+"”? Members’ saved progress for it will no longer show."))return;x.disabled=true;db.from("study_plans").delete().eq("id",r.id).then(function(res){if(res.error){x.disabled=false;alert("Could not delete this plan.");return}loadPlansAdm();loadDbPlans(true)},function(){x.disabled=false});return}
+if((x=e.target.closest("[data-act]"))){var a=x.getAttribute("data-act");if(a==="export")exportMembers(x);else if(a==="notice")openNotice()}});
+/* members list download (CSV) */
+function csvCell(v){var s=v==null?"":String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportMembers(btn){var db=window.FL_DBC;if(!db)return;if(btn)btn.disabled=true;
+db.rpc("admin_members_export").then(function(r){if(btn)btn.disabled=false;
+if(r.error){alert("Could not prepare the list. Run the admin tools SQL in Supabase first.");return}
+var rows=r.data||[],lines=[["Name","Email","Joined","Last active","Verified leader","Admin","Suspended"].map(csvCell).join(",")];
+rows.forEach(function(m){lines.push([m.name,m.email,(m.joined||"").slice(0,10),m.last_active||"",m.leader?"yes":"no",m.admin?"yes":"no",m.suspended?"yes":"no"].map(csvCell).join(","))});
+var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chen-network-members-"+dstr(new Date())+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},function(){if(btn)btn.disabled=false;alert("Could not prepare the list.")})}
+/* pinned announcement on Home */
+function loadNotice(force){var db=window.FL_DBC;if(!db||!window.FL_USER)return;if(!force&&Date.now()-pnAt<60000)return;pnAt=Date.now();
+db.from("home_notice").select("id,title,body,link").eq("active",true).order("created_at",{ascending:false}).limit(1).then(function(r){if(r.error)return;NOTICE=(r.data||[])[0]||null;renderNotice()},function(){pnAt=0})}
+function renderNotice(){var el=gid("hm-notice");if(!el)return;if(!NOTICE||ls("chen-notice-x")===NOTICE.id){el.innerHTML="";return}
+var l=NOTICE.link?safeUrl(NOTICE.link):"";
+el.innerHTML='<div class="nt-card" role="region" aria-label="Announcement"><button type="button" class="nt-x" data-nt-x aria-label="Dismiss announcement">&times;</button><b>'+esc(NOTICE.title)+'</b><p>'+esc(NOTICE.body)+'</p>'+(l?'<a class="nt-a" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Learn more</a>':"")+'</div>'}
+function openNotice(){closeSt();var db=window.FL_DBC;if(!db)return;var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Pinned announcement");
+o.innerHTML='<div class="md-card"><h2>Pinned announcement</h2><p class="md-sub">Shows at the top of Home for every member until you remove it. Members can close it on their own phone.</p><label>Title<input id="pn-t" maxlength="80" autocomplete="off"></label><label>Message<textarea id="pn-b" rows="4" maxlength="400"></textarea></label><label>Link (optional)<input id="pn-l" type="url" inputmode="url" placeholder="https://..." autocomplete="off"></label><p id="pn-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-x pn-rm" id="pn-rm" hidden>Remove from Home</button><button type="button" class="md-go">Publish</button></div></div>';
+document.body.appendChild(o);
+if(NOTICE){o.querySelector("#pn-t").value=NOTICE.title;o.querySelector("#pn-b").value=NOTICE.body;o.querySelector("#pn-l").value=NOTICE.link||"";o.querySelector("#pn-rm").hidden=false}
+o.querySelector("#pn-t").focus();
+o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var er=o.querySelector("#pn-e");
+if(b.id==="pn-rm"){b.disabled=true;db.from("home_notice").update({active:false}).eq("active",true).then(function(){NOTICE=null;renderNotice();o.remove()},function(){b.disabled=false});return}
+if(b.classList.contains("md-x")){o.remove();return}
+if(!b.classList.contains("md-go"))return;
+var t=o.querySelector("#pn-t").value.trim(),m=o.querySelector("#pn-b").value.trim(),l=o.querySelector("#pn-l").value.trim();
+if(!t||!m){er.textContent="Add a title and a message.";return}if(l&&!safeUrl(l)){er.textContent="The link must start with https://";return}
+b.disabled=true;
+db.from("home_notice").update({active:false}).eq("active",true).then(function(){return db.from("home_notice").insert({title:t,body:m,link:l||null,active:true})}).then(function(r){
+if(r.error){b.disabled=false;er.textContent="Could not publish. Run the admin tools SQL first, and make sure you are an admin.";return}
+lset("chen-notice-x","");o.remove();loadNotice(true)},function(){b.disabled=false;er.textContent="Could not publish. Try again."})})}
+document.addEventListener("click",function(e){if(e.target.closest("[data-nt-x]")&&NOTICE){lset("chen-notice-x",NOTICE.id);renderNotice()}});
 function sync(){busy=0;
 var an=document.getElementById("analytics");if(an&&!an.hidden){mkIns();loadIns()}
 var ad=document.getElementById("admintools");if(ad&&!ad.hidden){mkDash();loadDash()}
+var pav=document.getElementById("plansadm");if(pav&&!pav.hidden)loadPlansAdm();
+if(sdvis||spvis)loadDbPlans();
 var rpv=document.getElementById("reports");if(rpv&&!rpv.hidden)loadReports();
 var cmv=document.getElementById("chmanage");if(cmv&&!cmv.hidden)loadChannels();
 var sdv=document.getElementById("study"),sdvis=!!(sdv&&!sdv.hidden);if(sdvis&&!studyVis){renderStudy();loadProg(function(){var s2=document.getElementById("study");if(s2&&!s2.hidden)renderStudy()})}studyVis=sdvis;
@@ -562,7 +641,7 @@ nv.querySelectorAll("button").forEach(function(b){var on=b.dataset.tab===t;if(b.
 var PERS=0,BUILT=false,dq=0;
 function feedObs(){var f=document.getElementById("hx-feed");if(!f||f.dataset.obs)return;f.dataset.obs="1";
 new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate()})}}).observe(f,{childList:true});decorate()}
-function tick(){var c1=document.getElementById("channel");
+function tick(){var hm=gid("home");if(hm&&!hm.hidden)loadNotice();if(!pAt&&window.FL_USER)loadDbPlans();var c1=document.getElementById("channel");
 if(c1&&!c1.hidden)loadChannelPosts();
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}
 
@@ -583,6 +662,6 @@ if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings",admintools:"Admin dashboard"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){if(!PERS){PERS=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){legal();social();mkPrayers();mkMore();mkChannels();mkScr("reports","Reports",'<div id="rp-list"></div>',"admintools");mkScr("chmanage","Manage channels",'<button type="button" class="pr-new" id="cm-new">New channel</button><div id="cm-list"></div>',"admintools");mkScr("study","Bible Study",'<div id="study-box"></div>',"home");mkScr("studyplan","Bible Study",'<div id="sp-body"></div>',"study");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');linkTile("privacy.html","Privacy Policy",'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/>');linkTile("terms.html","Terms of Use",'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+function av(){if(!PERS){PERS=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){legal();social();mkPrayers();mkMore();mkChannels();mkScr("plansadm","Bible Study plans",'<button type="button" class="pr-new" id="pa-new">New study plan</button><div id="pa-list"></div>',"admintools");mkScr("reports","Reports",'<div id="rp-list"></div>',"admintools");mkScr("chmanage","Manage channels",'<button type="button" class="pr-new" id="cm-new">New channel</button><div id="cm-list"></div>',"admintools");mkScr("study","Bible Study",'<div id="study-box"></div>',"home");mkScr("studyplan","Bible Study",'<div id="sp-body"></div>',"study");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');linkTile("privacy.html","Privacy Policy",'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/>');linkTile("terms.html","Terms of Use",'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
 setInterval(av,3000);av();place();sync();
 })();

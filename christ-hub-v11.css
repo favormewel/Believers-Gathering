@@ -79,7 +79,8 @@ html:not([data-theme="light"]) .hx-cmp{background:linear-gradient(145deg,#241660
 #menu .hx-logout{color:#E5173F!important}
 
 /* ===== v11c: Home = composer + feed; Communities screen ===== */
-#home .hx-quick,#home #hx-home-groups,#home .hx-sec:has(+ #hx-home-groups),#home button.hx-row[data-go="explore"]{display:none!important}
+#home .hx-quick,#home #hx-home-groups,#home button.hx-row[data-go="explore"]{display:none!important}
+#home .hx-sec:has(+ #hx-home-groups){display:none!important}
 #home #hx-feed{margin-bottom:12px}
 #home .hx-sec h2{font-size:17px}
 /* Communities */
@@ -248,7 +249,7 @@ html:not([data-theme="light"]) #bible #bb-list>div{color:#B9A5FF!important}
 .st-ring{border:3px solid var(--hx-gold);box-shadow:0 0 0 2px #5B2BE0 inset}
 .st-add{background:#fff;color:#5B2BE0;border:2px dashed #5B2BE0;font-size:28px}
 html:not([data-theme="light"]) .st-add{background:#241660;color:#B9A5FF;border-color:#B9A5FF}
-.st-ov{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px 40px;color:#fff;text-align:center;font-family:Inter,sans-serif}
+.st-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px 40px;color:#fff;text-align:center;font-family:Inter,sans-serif}
 .st-ov p{font:italic 700 26px/1.4 Georgia,serif;overflow-wrap:anywhere;max-width:420px}
 .st-bars{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:4px}
 .st-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.st-bars i.on{background:#fff}
@@ -327,7 +328,7 @@ html:not([data-theme="light"]) .ch-infoc,html:not([data-theme="light"]) .ch-comp
 .ch-row small{color:#6b6890;font-weight:600}
 .ch-compc textarea{width:100%;min-height:90px;border:1px solid #e4e2f0;border-radius:14px;padding:12px;font:15px Inter,sans-serif;background:rgba(120,110,190,.08);color:inherit;resize:vertical}
 .ch-compc #ch-e,#nc-e{min-height:18px;margin:6px 0;color:#E5173F;font-size:13px;font-weight:600}
-.md-ov{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(14,6,48,.6)}
+.md-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(14,6,48,.6)}
 .md-card{width:100%;max-width:380px;background:#fff;color:#1b1340;border-radius:20px;padding:18px;font-family:Inter,sans-serif}
 html:not([data-theme="light"]) .md-card{background:#1A1048;color:#F1EEFF}
 .md-card h2{margin:0 0 12px;font-size:19px}
@@ -517,3 +518,17 @@ html:not([data-theme="light"]) .bd-row{background:linear-gradient(145deg,#241660
 html:not([data-theme="light"]) .bd-st b{color:#FFC21A}
 .bd-row small{color:#6b6890;font-weight:600;white-space:nowrap}
 html:not([data-theme="light"]) .bd-row small{color:#B9B3E6}
+
+/* ===== v11cc: admin tools, pinned announcement ===== */
+.md-card.md-big{max-width:460px;max-height:92vh;overflow-y:auto}
+.md-card textarea{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid #e4e2f0;border-radius:12px;font:15px/1.45 Inter,sans-serif;background:rgba(120,110,190,.08);color:inherit;resize:vertical}
+#pe-e,#pn-e{min-height:16px;margin:6px 0;color:#E5173F;font-size:13px;font-weight:600}
+#pe-c{font-weight:700}
+.md-row .pn-rm{background:rgba(229,23,63,.14)!important;color:#E5173F!important}
+.nt-card{position:relative;margin-bottom:14px;padding:14px 44px 14px 16px;border-radius:18px;color:#241500;background:linear-gradient(135deg,#ffc21a,#ff9a3c);box-shadow:0 4px 14px rgba(255,154,60,.35)}
+.nt-card b{display:block;font:800 17px Inter,sans-serif;margin-bottom:4px}
+.nt-card p{margin:0;font:500 14.5px/1.45 Inter,sans-serif;color:#241500}
+.nt-a{display:inline-flex;align-items:center;min-height:42px;margin-top:8px;padding:0 18px;border-radius:21px;background:#241500;color:#fff;font:700 13.5px Inter,sans-serif;text-decoration:none}
+.nt-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(36,21,0,.12);color:#241500;font-size:24px;cursor:pointer}
+.cm-card .ch-tx em{font-style:normal;font-size:12px;font-weight:700;color:#5B2BE0}
+html:not([data-theme="light"]) .cm-card .ch-tx em{color:#B9A5FF}
