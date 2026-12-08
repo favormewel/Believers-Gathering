@@ -39,7 +39,7 @@ app.appendChild(s);s.firstChild.appendChild(g.cloneNode(true))}
 function mkMore(){
 mkScr("saved","Saved Posts",'<div id="sv-list"></div>');
 mkScr("help","Help &amp; Support",'<div class="hp"><details open><summary>How do I join a community?</summary><p>Open Communities, tap Nearby to find groups, or ask a leader to invite you.</p></details><details><summary>How do I share a prayer request?</summary><p>Tap the + button or Prayer on Home, write your request, then tap Post.</p></details><details><summary>How do I let someone know I am praying?</summary><p>Tap Praying on their prayer request.</p></details><details><summary>How do I save a post?</summary><p>Tap the bookmark on any post. Find it later under More, Saved Posts.</p></details><details><summary>How do I change my photo or name?</summary><p>Open Profile, then Edit profile.</p></details><details><summary>How do I manage notifications and blocked members?</summary><p>Open More, then Settings.</p></details>'+supportHTML()+'</div>');
-mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 73</small></div>')}
+mkScr("about","About CHEN NETWORK",'<div class="ab"><div class="ab-logo">CHEN</div><b>NETWORK</b><p>Faith. Fellowship. Connection.</p><p>A new era of Christian connection.</p><ul class="ab-ul"><li><b>Connect</b> with believers in groups and chats</li><li><b>Pray</b> together with shared prayer requests</li><li><b>Grow</b> in the Word with the Bible in your pocket</li></ul><p class="ab-links"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a></p><small>Version 75</small></div>')}
 function svTile(id,label,path){var g=document.getElementById("mn-grid");if(!g||g.querySelector('[data-go="'+id+'"]'))return;
 var b=document.createElement("button");b.type="button";b.className="mn-t";b.setAttribute("data-go",id);
 b.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></i><span class="lb">'+label+'</span>';g.appendChild(b)}
@@ -172,7 +172,7 @@ box.innerHTML=rows.length?rows.map(function(p){var n=p.author_name||"Leader",u=w
 del=(window.FL_IS_ADMIN||(u&&p.user_id===u.id))?'<button type="button" class="bm" data-chdel="'+esc(p.id)+'" data-path="'+esc(p.image_path||"")+'" aria-label="Delete post">'+TRASH+'</button>':"",
 iu=p.image_url?safeUrl(p.image_url):"",
 im=iu?'<a class="pr-imga" href="'+esc(iu)+'" target="_blank" rel="noopener noreferrer"><img class="pr-img" src="'+esc(iu)+'" alt="Photo shared in this channel" loading="lazy" decoding="async"></a>':"";
-return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+del+'</div>'+(p.body?'<p>'+esc(p.body)+'</p>':"")+im+'</article>'}).join(""):'<p class="pr-note">No posts yet.</p>'}
+return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+WAB+del+'</div>'+(p.body?'<p>'+esc(p.body)+'</p>':"")+im+'</article>'}).join(""):'<p class="pr-note">No posts yet.</p>'}
 q(HASIMG?"id,user_id,author_name,body,created_at,image_url,image_path":"id,user_id,author_name,body,created_at").then(draw,function(){cpAt=0})}
 function toggleFollow(id){var db=window.FL_DBC,u=window.FL_USER;if(!db||!u)return;var on=!CFOL[id];
 function flip(v){if(v)CFOL[id]=1;else delete CFOL[id];CCNT[id]=Math.max(0,(CCNT[id]||0)+(v?1:-1));renderChannels();renderTop()}
@@ -621,6 +621,18 @@ db.from("home_notice").update({active:false}).eq("active",true).then(function(){
 if(r.error){b.disabled=false;er.textContent="Could not publish. Run the admin tools SQL first, and make sure you are an admin.";return}
 lset("chen-notice-x","");o.remove();loadNotice(true)},function(){b.disabled=false;er.textContent="Could not publish. Try again."})})}
 document.addEventListener("click",function(e){if(e.target.closest("[data-nt-x]")&&NOTICE){lset("chen-notice-x",NOTICE.id);renderNotice()}});
+
+/* ---- WhatsApp sharing (posts, channel posts) ---- */
+var WAI='<svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+var WAB='<button type="button" class="bm wa" data-chwa aria-label="Share on WhatsApp">'+WAI+'</button>';
+function waShare(text){var t=String(text||"").trim();if(t.length>900)t=t.slice(0,897)+"...";
+window.open("https://wa.me/?text="+encodeURIComponent(t+"\n\nCHEN NETWORK: https://chensocial.online"),"_blank","noopener")}
+function waSwap(){document.querySelectorAll(".hx-post .shb:not([data-wa])").forEach(function(b){b.setAttribute("data-wa","1");b.innerHTML=WAI;b.setAttribute("aria-label","Share on WhatsApp");b.setAttribute("title","Share on WhatsApp")})}
+document.addEventListener("click",function(e){var b=e.target.closest(".hx-post .shb");if(b){
+e.preventDefault();e.stopImmediatePropagation();var post=b.closest(".hx-post"),nm=((post.querySelector(".hd b")||{}).textContent||"A member").trim(),bd=((post.querySelector(".pb")||{}).textContent||"").replace(/\s*Read more\s*$/i,"").trim();
+waShare((bd?bd+"\n\n":"")+"Shared by "+nm);return}
+var c=e.target.closest("[data-chwa]");if(c){var card=c.closest(".pr-card"),ch=curCh(),n2=((card.querySelector(".pr-hd b")||{}).textContent||"").trim(),p2=((card.querySelector("p")||{}).textContent||"").trim();
+waShare((ch?ch.name+" on CHEN NETWORK":"CHEN NETWORK")+(n2?" ("+n2+")":"")+(p2?":\n\n"+p2:""))}},true);
 function sync(){busy=0;
 var an=document.getElementById("analytics");if(an&&!an.hidden){mkIns();loadIns()}
 var ad=document.getElementById("admintools");if(ad&&!ad.hidden){mkDash();loadDash()}
@@ -639,8 +651,10 @@ var nv=document.querySelector("#app section:not([hidden]) nav.hx-nav");if(!nv)re
 nv.querySelectorAll("button").forEach(function(b){var on=b.dataset.tab===t;if(b.classList.contains("on")!==on){b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}})}
 
 var PERS=0,BUILT=false,dq=0;
-function feedObs(){var f=document.getElementById("hx-feed");if(!f||f.dataset.obs)return;f.dataset.obs="1";
+function feedObs_old(){var f=document.getElementById("hx-feed");if(!f||f.dataset.obs)return;f.dataset.obs="1";
 new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate()})}}).observe(f,{childList:true});decorate()}
+function feedObs(){["hx-feed","hx-myposts"].forEach(function(id){var f=document.getElementById(id);if(!f||f.dataset.obs)return;f.dataset.obs="1";
+new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate();waSwap()})}}).observe(f,{childList:true})});decorate();waSwap()}
 function tick(){var hm=gid("home");if(hm&&!hm.hidden)loadNotice();if(!pAt&&window.FL_USER)loadDbPlans();var c1=document.getElementById("channel");
 if(c1&&!c1.hidden)loadChannelPosts();
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}

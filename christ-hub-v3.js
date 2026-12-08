@@ -54,7 +54,7 @@ function makePoster(file,cb){
   function fin(b){if(done)return;done=true;URL.revokeObjectURL(url);cb(b)}
   v.muted=true;v.playsInline=true;v.preload="metadata";
   v.onloadedmetadata=function(){try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){fin(null)}};
-  v.onseeked=function(){try{var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return fin(null);var s=Math.min(1,720/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(function(b){fin(b)},"image/jpeg",.8)}catch(e){fin(null)}};
+  v.onseeked=function(){try{var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return fin(null);var s=Math.min(1,1280/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(function(b){fin(b)},"image/jpeg",.88)}catch(e){fin(null)}};
   v.onerror=function(){fin(null)};setTimeout(function(){fin(null)},6000);v.src=url}
 function xhrUpload(bucket,path,file,onp,cb){
   var C=window.FAITHLINK_CONFIG||{},base=(C.SUPABASE_URL||"").replace(/\/$/,"");

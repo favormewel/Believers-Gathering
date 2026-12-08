@@ -532,3 +532,36 @@ html:not([data-theme="light"]) .bd-row small{color:#B9B3E6}
 .nt-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(36,21,0,.12);color:#241500;font-size:24px;cursor:pointer}
 .cm-card .ch-tx em{font-style:normal;font-size:12px;font-weight:700;color:#5B2BE0}
 html:not([data-theme="light"]) .cm-card .ch-tx em{color:#B9A5FF}
+
+/* ===== v11dd: bigger, cleaner posts; sharper photos and video; WhatsApp icon ===== */
+#app .hx-post{display:grid!important;grid-template-columns:46px minmax(0,1fr);column-gap:12px;align-items:start;padding:14px!important;overflow:hidden}
+#app .hx-post>.tx{display:contents}
+#app .hx-post>.av{grid-column:1;grid-row:1;width:46px;height:46px;margin:0}
+#app .hx-post .tx>.hd{grid-column:2;grid-row:1;align-self:center;margin:0;min-width:0}
+#app .hx-post .tx>:not(.hd){grid-column:1/-1}
+#app .hx-post .pb{font-size:16px;line-height:1.55;margin:12px 0 0}
+#app .hx-post .pf{margin-top:12px}
+/* photos: full width of the card, larger */
+#app .hx-post .hx-imgs{display:grid;gap:3px;margin:12px -14px 0!important;border-radius:0!important}
+#app .hx-post .hx-imgs .ph{display:block;min-width:0;padding:0;border:0;background:#000;overflow:hidden;border-radius:0!important;cursor:pointer}
+#app .hx-post .hx-imgs .ph img{display:block;width:100%;height:100%;object-fit:cover}
+#app .hx-post .hx-imgs.n1{grid-template-columns:minmax(0,1fr)}
+#app .hx-post .hx-imgs.n1 .ph img{height:auto;max-height:80vh}
+#app .hx-post .hx-imgs.n2{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:62vw}
+#app .hx-post .hx-imgs.n3{grid-template-columns:1.4fr 1fr;grid-template-rows:36vw 36vw}
+#app .hx-post .hx-imgs.n3 .ph:first-child{grid-row:1/3}
+#app .hx-post .hx-imgs.n4{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:44vw}
+@media (min-width:520px){
+#app .hx-post .hx-imgs.n2{grid-auto-rows:300px}
+#app .hx-post .hx-imgs.n3{grid-template-rows:180px 180px}
+#app .hx-post .hx-imgs.n4{grid-auto-rows:220px}
+}
+/* video: sharp, full width, never stretched */
+#app .hx-post .hx-vid{margin:12px -14px 0!important;background:#000;border-radius:0!important;overflow:hidden}
+#app .hx-post .hx-vid video{display:block;width:100%;height:auto;max-height:80vh;background:#000;object-fit:contain}
+/* WhatsApp icon */
+.wa-ic{width:24px;height:24px;fill:#25D366!important;stroke:none!important;flex:none}
+.hx-post .pf .shb{color:#25D366}
+.pr-card .bm.wa{color:#25D366;margin-left:auto}
+.pr-card .bm.wa+.bm{margin-left:0}
+.pr-card .bm.wa svg.wa-ic{width:22px;height:22px}
