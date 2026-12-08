@@ -87,13 +87,13 @@ document.addEventListener("click",function(e){var t=e.target,x;
   if(t.closest("#rd-next")){step(1);return}
   if(t.closest("#rd-fsm")||t.closest("#rd-fsp")){S.fs=Math.max(13,Math.min(26,S.fs+(t.closest("#rd-fsp")?1:-1)));ls("flb-fs",S.fs);drawVerses();return}
   if((x=t.closest("#rd-text [data-v]"))){var v=x.dataset.v;if(S.sel[v])delete S.sel[v];else S.sel[v]=1;drawVerses();selBar();return}
-  if(t.closest("#bb-votd-wa")){var wv=window.FLB.votd;if(wv)window.open("https://wa.me/?text="+encodeURIComponent("\u201c"+wv.text+"\u201d\n"+wv.ref+"\n\nRead it on CHEN NETWORK: https://chensocial.online/?verse="+encodeURIComponent(wv.ref)),"_blank","noopener");return}
+  if(t.closest("#bb-votd-wa")){var wv=window.FLB.votd;if(wv)window.open("https://wa.me/?text="+encodeURIComponent("\u201c"+wv.text+"\u201d\n"+wv.ref+"\n\nRead it on CHEN NETWORK: "+(window.FL_SHARE_BASE||"https://chensocial.online/")+"?verse="+encodeURIComponent(wv.ref)+"&t="+encodeURIComponent(String(wv.text||"").slice(0,160))),"_blank","noopener");return}
   if(t.closest("#bb-votd-share")){var vt=window.FLB.votd;if(vt&&window.FL_SHARE&&window.FL_SHARE(vt.text,vt.ref))show("chat");else if(vt)alert("Open a group chat first, then share the verse.");return}
   if((x=t.closest("[data-bact]"))){var a=x.dataset.bact,n=selNums();if(!n.length)return;
     if(a==="copy"){var tx=refText()+"\n"+selTextOnly();if(navigator.clipboard)navigator.clipboard.writeText(tx).catch(function(){});x.lastChild.textContent="Copied";setTimeout(function(){x.lastChild.textContent="Copy"},1500)}
     else if(a==="hl"){var all=n.every(function(v){return HL[key(S.b,S.c,v)]});n.forEach(function(v){if(all)delete HL[key(S.b,S.c,v)];else HL[key(S.b,S.c,v)]=1});ls("flb-hl",HL);S.sel={};drawVerses();selBar()}
     else if(a==="bm"){n.forEach(function(v){var k=key(S.b,S.c,v),i=-1;BM.forEach(function(m,j){if(m.k===k)i=j});if(i<0){var tv=S.vs.filter(function(q){return +q[0]===v})[0][1];BM.unshift({k:k,b:S.b,c:S.c,v:v,ref:BOOKS[S.b].name+" "+S.c+":"+v,t:tv})}});ls("flb-bm",BM);x.lastChild.textContent="Saved";setTimeout(function(){x.lastChild.textContent="Bookmark"},1500)}
-    else if(a==="wa"){var rt=refText();window.open("https://wa.me/?text="+encodeURIComponent(rt+"\n"+selTextOnly()+"\n\nRead it on CHEN NETWORK: https://chensocial.online/?verse="+encodeURIComponent(rt.replace(/\s*\([^)]*\)\s*$/,""))),"_blank","noopener")}
+    else if(a==="wa"){var rt=refText();window.open("https://wa.me/?text="+encodeURIComponent(rt+"\n"+selTextOnly()+"\n\nRead it on CHEN NETWORK: "+(window.FL_SHARE_BASE||"https://chensocial.online/")+"?verse="+encodeURIComponent(rt.replace(/\s*\([^)]*\)\s*$/,""))+"&t="+encodeURIComponent(selTextOnly().slice(0,160))),"_blank","noopener")}
     else if(a==="share"){if(window.FL_SHARE&&window.FL_SHARE(selTextOnly(),refText())){S.sel={};drawVerses();selBar();show("chat")}else alert("Open a group chat first, then share the verse.")}}});
 document.addEventListener("input",function(e){if(e.target.id==="bb-search"){$("bb-msg").textContent="";renderList()}});
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.target.id!=="bb-search")return;
