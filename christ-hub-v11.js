@@ -1,6 +1,6 @@
 /* v11: showcase-style 6-tab bar (Home, Discover, Create, Bible, Groups, Profile). Routing still uses data-go + window.show. */
 (function(){
-var MAP={home:"home",updates:"home",study:"home",studyplan:"home",channels:"home",channel:"home",admintools:"menu",announcements:"menu",broadcast:"menu",members:"menu",schedule:"menu",analytics:"menu",reports:"menu",chmanage:"menu",plansadm:"menu",
+var MAP={home:"home",updates:"home",study:"home",studyplan:"home",postview:"home",channels:"home",channel:"home",admintools:"menu",announcements:"menu",broadcast:"menu",members:"menu",schedule:"menu",analytics:"menu",reports:"menu",chmanage:"menu",plansadm:"menu",
 messages:"messages",dm:"messages",newdm:"messages",
 newpost:"create",
 bible:"bible",chapters:"bible",reader:"bible",
@@ -9,7 +9,7 @@ explore:"x",nearby:"x",newevent:"x",groups:"x",chat:"x",info:"x",newgroup:"x",me
 function cur(){var s=document.querySelectorAll("#app section");for(var i=0;i<s.length;i++){if(!s[i].hidden&&MAP[s[i].id])return MAP[s[i].id]}return ""}
 var busy=0;
 
-function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML}
+function esc(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML.replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function ago(s){var m=Math.max(1,Math.round((Date.now()-new Date(s))/60000));if(m<60)return m+"m ago";var h=Math.round(m/60);return h<24?h+"h ago":Math.round(h/24)+"d ago"}
 function mkPrayers(){var app=document.getElementById("app"),g=document.querySelector("#groups nav.hx-nav");
 if(!app||!g||document.getElementById("prayers"))return;
@@ -172,7 +172,7 @@ box.innerHTML=rows.length?rows.map(function(p){var n=p.author_name||"Leader",u=w
 del=(window.FL_IS_ADMIN||(u&&p.user_id===u.id))?'<button type="button" class="bm" data-chdel="'+esc(p.id)+'" data-path="'+esc(p.image_path||"")+'" aria-label="Delete post">'+TRASH+'</button>':"",
 iu=p.image_url?safeUrl(p.image_url):"",
 im=iu?'<a class="pr-imga" href="'+esc(iu)+'" target="_blank" rel="noopener noreferrer"><img class="pr-img" src="'+esc(iu)+'" alt="Photo shared in this channel" loading="lazy" decoding="async"></a>':"";
-return '<article class="pr-card"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+WAB+del+'</div>'+(p.body?'<p>'+esc(p.body)+'</p>':"")+im+'</article>'}).join(""):'<p class="pr-note">No posts yet.</p>'}
+return '<article class="pr-card" data-pid="'+esc(p.id)+'"><div class="pr-hd"><span class="pr-av">'+esc(n.charAt(0).toUpperCase())+'</span><div style="flex:1"><b>'+esc(n)+'</b><small>'+ago(p.created_at)+'</small></div>'+WAB+del+'</div>'+(p.body?'<p>'+esc(p.body)+'</p>':"")+im+'</article>'}).join(""):'<p class="pr-note">No posts yet.</p>';focusDeep("cpost")}
 q(HASIMG?"id,user_id,author_name,body,created_at,image_url,image_path":"id,user_id,author_name,body,created_at").then(draw,function(){cpAt=0})}
 function toggleFollow(id){var db=window.FL_DBC,u=window.FL_USER;if(!db||!u)return;var on=!CFOL[id];
 function flip(v){if(v)CFOL[id]=1;else delete CFOL[id];CCNT[id]=Math.max(0,(CCNT[id]||0)+(v?1:-1));renderChannels();renderTop()}
@@ -226,7 +226,7 @@ db.from("channel_videos").select("id,title,video_url,storage_path,created_at").e
 if(r.error){box.innerHTML="";return}var rows=(r.data||[]).filter(function(v){return safeUrl(v.video_url)});
 box.innerHTML=rows.length?'<h3 class="ch-h">Videos</h3>'+rows.map(function(v){
 var del=window.FL_IS_ADMIN?'<button type="button" class="bm" data-vdel="'+esc(v.id)+'" data-path="'+esc(v.storage_path||"")+'" aria-label="Delete video">'+TRASH+'</button>':"";
-return '<div class="vd-card"><video controls playsinline preload="none" src="'+esc(safeUrl(v.video_url))+'"></video><div class="vd-hd"><div style="flex:1;min-width:0"><b>'+esc(v.title)+'</b><small>'+ago(v.created_at)+'</small></div>'+del+'</div></div>'}).join(""):""},function(){})}
+return '<div class="vd-card" data-vid="'+esc(v.id)+'"><video controls playsinline preload="none" src="'+esc(safeUrl(v.video_url))+'"></video><div class="vd-hd"><div style="flex:1;min-width:0"><b>'+esc(v.title)+'</b><small>'+ago(v.created_at)+'</small></div><button type="button" class="bm wa" data-cvwa="'+esc(v.id)+'" aria-label="Share on WhatsApp">'+WAI+'</button>'+del+'</div></div>'}).join(""):"";focusDeep("cvideo")},function(){})}
 function openUpload(){closeSt();var o=document.createElement("div");o.className="md-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Upload video");
 o.innerHTML='<div class="md-card"><h2>Upload video</h2><p class="md-sub">MP4, MOV or WebM, up to 20 MB. Keep this screen open until it finishes.</p><label>Title<input id="uv-t" maxlength="120" autocomplete="off"></label><label>Video file<input id="uv-f" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"></label><p id="uv-e" role="alert"></p><div class="md-row"><button type="button" class="md-x">Cancel</button><button type="button" class="md-go">Upload</button></div></div>';
 document.body.appendChild(o);o.querySelector("#uv-t").focus();
@@ -622,17 +622,41 @@ if(r.error){b.disabled=false;er.textContent="Could not publish. Run the admin to
 lset("chen-notice-x","");o.remove();loadNotice(true)},function(){b.disabled=false;er.textContent="Could not publish. Try again."})})}
 document.addEventListener("click",function(e){if(e.target.closest("[data-nt-x]")&&NOTICE){lset("chen-notice-x",NOTICE.id);renderNotice()}});
 
-/* ---- WhatsApp sharing (posts, channel posts) ---- */
+/* ---- WhatsApp sharing: every share carries the link to that exact item ---- */
 var WAI='<svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
 var WAB='<button type="button" class="bm wa" data-chwa aria-label="Share on WhatsApp">'+WAI+'</button>';
-function waShare(text){var t=String(text||"").trim();if(t.length>900)t=t.slice(0,897)+"...";
-window.open("https://wa.me/?text="+encodeURIComponent(t+"\n\nCHEN NETWORK: https://chensocial.online"),"_blank","noopener")}
+var BASE="https://chensocial.online/",DF={};
+function mkLink(o){var q=[];Object.keys(o).forEach(function(k){q.push(k+"="+encodeURIComponent(o[k]))});return BASE+"?"+q.join("&")}
+function waShare(text,link,label){var t=String(text||"").trim();if(t.length>800)t=t.slice(0,797)+"...";
+window.open("https://wa.me/?text="+encodeURIComponent((t?t+"\n\n":"")+(label||"Open it on CHEN NETWORK")+": "+(link||BASE)),"_blank","noopener")}
 function waSwap(){document.querySelectorAll(".hx-post .shb:not([data-wa])").forEach(function(b){b.setAttribute("data-wa","1");b.innerHTML=WAI;b.setAttribute("aria-label","Share on WhatsApp");b.setAttribute("title","Share on WhatsApp")})}
 document.addEventListener("click",function(e){var b=e.target.closest(".hx-post .shb");if(b){
-e.preventDefault();e.stopImmediatePropagation();var post=b.closest(".hx-post"),nm=((post.querySelector(".hd b")||{}).textContent||"A member").trim(),bd=((post.querySelector(".pb")||{}).textContent||"").replace(/\s*Read more\s*$/i,"").trim();
-waShare((bd?bd+"\n\n":"")+"Shared by "+nm);return}
-var c=e.target.closest("[data-chwa]");if(c){var card=c.closest(".pr-card"),ch=curCh(),n2=((card.querySelector(".pr-hd b")||{}).textContent||"").trim(),p2=((card.querySelector("p")||{}).textContent||"").trim();
-waShare((ch?ch.name+" on CHEN NETWORK":"CHEN NETWORK")+(n2?" ("+n2+")":"")+(p2?":\n\n"+p2:""))}},true);
+e.preventDefault();e.stopImmediatePropagation();var post=b.closest(".hx-post"),id=b.getAttribute("data-share")||"",nm=((post.querySelector(".hd b")||{}).textContent||"A member").trim(),bd=((post.querySelector(".pb")||{}).textContent||"").replace(/\s*Read more\s*$/i,"").trim(),hasV=false;
+try{hasV=!!JSON.parse(post.getAttribute("data-vids")||"[]")[0]}catch(x){}
+waShare((bd?bd+"\n\n":"")+"Shared by "+nm+(hasV?" (with video)":""),id?mkLink({post:id}):BASE,hasV?"Watch it on CHEN NETWORK":"Open the post on CHEN NETWORK");return}
+var c=e.target.closest("[data-chwa]");if(c){var card=c.closest(".pr-card"),ch=curCh(),n2=((card.querySelector(".pr-hd b")||{}).textContent||"").trim(),p2=((card.querySelector("p")||{}).textContent||"").trim(),pid=card.getAttribute("data-pid")||"";
+waShare((ch?ch.name:"CHEN NETWORK")+(n2?" ("+n2+")":"")+(p2?":\n\n"+p2:""),ch?mkLink(pid?{channel:ch.id,cpost:pid}:{channel:ch.id}):BASE,"Open it on CHEN NETWORK");return}
+var v=e.target.closest("[data-cvwa]");if(v){var ch2=curCh(),vc=v.closest(".vd-card"),ttl=((vc.querySelector(".vd-hd b")||{}).textContent||"").trim();
+waShare((ttl?ttl+"\n":"")+(ch2?"From the "+ch2.name+" channel":""),ch2?mkLink({channel:ch2.id,cvideo:v.getAttribute("data-cvwa")}):BASE,"Watch it on CHEN NETWORK")}},true);
+/* opening shared links */
+function readDeep(){try{var q=new URLSearchParams(location.search),d={},any=false;["post","channel","cpost","cvideo","verse"].forEach(function(k){var v=q.get(k);if(v){d[k]=v;any=true}});
+if(any){sessionStorage.setItem("chen-deep",JSON.stringify(d));if(history.replaceState)history.replaceState(null,"",location.pathname)}}catch(e){}}
+function openVerseRef(ref){var r=window.FLB&&window.FLB.parseRef&&window.FLB.parseRef(ref);if(r&&r.b>=0&&r.ch){clickData("data-book",r.b);clickData("data-ch",r.ch)}}
+function focusDeep(kind){var id=DF[kind];if(!id)return;var el=document.querySelector(kind==="cpost"?'[data-pid="'+id+'"]':'[data-vid="'+id+'"]');
+if(el){DF[kind]=null;setTimeout(function(){try{el.scrollIntoView({block:"center"})}catch(e){}el.classList.add("deep-hl")},120)}}
+function deepGo(){if(!window.FL_USER||!BUILT||!window.FL_DBC)return;var sp=document.getElementById("splash");if(sp&&!sp.hidden)return;
+var raw=null;try{raw=sessionStorage.getItem("chen-deep")}catch(e){}if(!raw)return;var d=null;try{d=JSON.parse(raw)}catch(e){}try{sessionStorage.removeItem("chen-deep")}catch(e){}if(!d)return;
+if(d.post){openPostView(d.post);return}
+if(d.verse){openVerseRef(d.verse);return}
+if(d.channel){DF={cpost:d.cpost||null,cvideo:d.cvideo||null};loadChannels(true);var n=0,iv=setInterval(function(){n++;if(chById(d.channel)){clearInterval(iv);openChannel(d.channel)}else if(n>20)clearInterval(iv)},400)}}
+function openPostView(id){if(window.show)window.show("postview");var box=document.getElementById("pv-body");if(!box)return;box.innerHTML='<p class="pr-note">Loading...</p>';
+window.FL_DBC.from("posts").select("*").eq("id",id).maybeSingle().then(function(r){var p=r.data;
+if(r.error||!p||(window.FLC_BLOCKED&&window.FLC_BLOCKED[p.user_id])){box.innerHTML='<p class="pr-note">This post is no longer available.</p><button type="button" class="pr-new" data-go="home">Go to Home</button>';return}
+var n=p.author_name||"Member",imgs=(p.image_urls||[]).map(safeUrl).filter(Boolean).slice(0,4),vu=safeUrl(p.video_url),po=safeUrl(p.video_poster);
+var ih=imgs.length?'<div class="hx-imgs n'+imgs.length+'">'+imgs.map(function(x,i){return '<button type="button" class="ph" data-ph="'+esc(x)+'" aria-label="View photo '+(i+1)+' of '+imgs.length+'"><img src="'+esc(x)+'" alt="Photo shared by '+esc(n)+'" loading="lazy" decoding="async"></button>'}).join("")+'</div>':"";
+var vh=vu?'<div class="hx-vid"><video controls playsinline preload="'+(po?"none":"metadata")+'"'+(po?' poster="'+esc(po)+'"':"")+' src="'+esc(vu)+(po?"":"#t=0.1")+'" aria-label="Video shared by '+esc(n)+'"></video></div>':"";
+box.innerHTML='<article class="hx-post" data-imgs="'+esc(JSON.stringify(p.image_urls||[]))+'" data-vids="'+esc(JSON.stringify([p.video_url||"",p.video_poster||""]))+'"><span class="av pv-av">'+esc(n.charAt(0).toUpperCase())+'</span><div class="tx"><div class="hd"><b>'+esc(n)+'</b><small>'+esc(ago(p.created_at))+'</small></div>'+(p.body?'<p class="pb">'+esc(p.body)+'</p>':"")+ih+vh+'<div class="pf"><button type="button" class="shb" data-share="'+esc(p.id)+'" data-wa="1" aria-label="Share on WhatsApp">'+WAI+'</button></div></div></article>'},function(){box.innerHTML='<p class="pr-note">Could not load this post. Check your connection.</p>'})}
+readDeep();
 function sync(){busy=0;
 var an=document.getElementById("analytics");if(an&&!an.hidden){mkIns();loadIns()}
 var ad=document.getElementById("admintools");if(ad&&!ad.hidden){mkDash();loadDash()}
@@ -655,7 +679,7 @@ function feedObs_old(){var f=document.getElementById("hx-feed");if(!f||f.dataset
 new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate()})}}).observe(f,{childList:true});decorate()}
 function feedObs(){["hx-feed","hx-myposts"].forEach(function(id){var f=document.getElementById(id);if(!f||f.dataset.obs)return;f.dataset.obs="1";
 new MutationObserver(function(){if(!dq){dq=1;requestAnimationFrame(function(){dq=0;decorate();waSwap()})}}).observe(f,{childList:true})});decorate();waSwap()}
-function tick(){var hm=gid("home");if(hm&&!hm.hidden)loadNotice();if(!pAt&&window.FL_USER)loadDbPlans();var c1=document.getElementById("channel");
+function tick(){deepGo();var hm=gid("home");if(hm&&!hm.hidden)loadNotice();if(!pAt&&window.FL_USER)loadDbPlans();var c1=document.getElementById("channel");
 if(c1&&!c1.hidden)loadChannelPosts();
 var chs=document.getElementById("channels");if(chs&&!chs.hidden)loadChannels()}
 
@@ -676,6 +700,6 @@ if(!f||!c||f.dataset.moved)return;var h=f.previousElementSibling;
 if(h&&h.classList.contains("hx-sec")){c.after(h);h.after(f)}else c.after(f);f.dataset.moved="1"}
 function lab(){var m={groups:"My Communities",myposts:"My Posts",appsettings:"Settings",admintools:"Admin dashboard"};
 Object.keys(m).forEach(function(k){var l=document.querySelector('#menu .mn-t[data-go="'+k+'"] .lb');if(l&&l.textContent!==m[k])l.textContent=m[k]})}
-function av(){if(!PERS){PERS=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){legal();social();mkPrayers();mkMore();mkChannels();mkScr("plansadm","Bible Study plans",'<button type="button" class="pr-new" id="pa-new">New study plan</button><div id="pa-list"></div>',"admintools");mkScr("reports","Reports",'<div id="rp-list"></div>',"admintools");mkScr("chmanage","Manage channels",'<button type="button" class="pr-new" id="cm-new">New channel</button><div id="cm-list"></div>',"admintools");mkScr("study","Bible Study",'<div id="study-box"></div>',"home");mkScr("studyplan","Bible Study",'<div id="sp-body"></div>',"study");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');linkTile("privacy.html","Privacy Policy",'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/>');linkTile("terms.html","Terms of Use",'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
+function av(){if(!PERS){PERS=1;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}if(!OPENED&&window.FL_USER&&window.FL_DBC){OPENED=true;track("open")}npHead();loadStories();if(!BUILT){legal();social();mkPrayers();mkMore();mkChannels();mkScr("plansadm","Bible Study plans",'<button type="button" class="pr-new" id="pa-new">New study plan</button><div id="pa-list"></div>',"admintools");mkScr("reports","Reports",'<div id="rp-list"></div>',"admintools");mkScr("chmanage","Manage channels",'<button type="button" class="pr-new" id="cm-new">New channel</button><div id="cm-list"></div>',"admintools");mkScr("study","Bible Study",'<div id="study-box"></div>',"home");mkScr("studyplan","Bible Study",'<div id="sp-body"></div>',"study");mkScr("postview","Shared post",'<div id="pv-body"></div>',"home");tile();svTile("profile","My Profile",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');svTile("channels","Channels",'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/>');svTile("study","Bible Study",'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>');svTile("saved","Saved Posts",'<path d="M6 3h12v18l-6-4-6 4z"/>');svTile("help","Help &amp; Support",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>');linkTile("privacy.html","Privacy Policy",'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/>');linkTile("terms.html","Terms of Use",'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>');svTile("about","About CHEN NETWORK",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');if(document.querySelector('#mn-grid [data-go="about"]')&&document.getElementById("study"))BUILT=true}if(!SLOAD)loadSaved(decorate);feedObs();tick();place();lab();var a=document.getElementById("hx-av"),c=document.getElementById("cmp-av");if(a&&c&&a.textContent)c.textContent=a.textContent}
 setInterval(av,3000);av();place();sync();
 })();

@@ -565,3 +565,8 @@ html:not([data-theme="light"]) .cm-card .ch-tx em{color:#B9A5FF}
 .pr-card .bm.wa{color:#25D366;margin-left:auto}
 .pr-card .bm.wa+.bm{margin-left:0}
 .pr-card .bm.wa svg.wa-ic{width:22px;height:22px}
+
+/* ===== v11ee: shared links ===== */
+.deep-hl{outline:3px solid var(--hx-gold);outline-offset:3px;border-radius:14px;animation:deepfade 4s ease-out 1}
+@keyframes deepfade{0%{box-shadow:0 0 0 8px rgba(255,194,26,.45)}100%{box-shadow:0 0 0 0 rgba(255,194,26,0)}}
+.pv-av{display:grid!important;place-items:center;background:#5B2BE0;color:#fff;font-weight:800;border-radius:50%}
